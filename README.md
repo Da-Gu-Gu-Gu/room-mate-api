@@ -489,6 +489,10 @@ S3 Block Public Access settings must permit the policy if public reads are requi
 - The new owner must already be an active member of the same room.
 - Database partial unique indexes enforce one active room per user and prevent duplicate pending invitations for the same room and invitee.
 
+## Planned and unimplemented functionality
+
+The current `main` branch does not expose task/chores endpoints or task scheduling. A separate draft pull request proposes recurring tasks and member rotation, but that work is not merged and is not part of the API documented above. Treat task functionality as planned until it is merged into `main` and registered in the router.
+
 ## Development commands
 
 | Command | Description |
