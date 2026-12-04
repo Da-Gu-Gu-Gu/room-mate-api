@@ -13,6 +13,8 @@ type RoomRequest struct {
 }
 
 type RoomResponse struct {
+	ID         uuid.UUID            `json:"id"`
+	RoomNumber string               `json:"roomNumber"`
 	RoomName   string               `json:"roomName"`
 	RoomCode   string               `json:"roomCode"`
 	RoomMember []RoomMemberResponse `json:"roomMember,omitempty"`
