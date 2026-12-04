@@ -156,6 +156,8 @@ func (r *userRepository) GetAboutMe(id uuid.UUID) (*dto.MeResponse, error) {
 
 	if err == nil {
 		response.Room = &dto.RoomResponse{
+			ID: room.ID,
+			RoomNumber: room.RoomNumber,
 			RoomName:  room.RoomName,
 			RoomCode:  room.RoomCode,
 			CreatedAt: room.CreatedAt,
