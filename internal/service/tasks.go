@@ -54,8 +54,8 @@ func buildTask(roomID, userID uuid.UUID, req dto.CreateTaskRequest, now time.Tim
 			return nil, fmt.Errorf("%w: one-time tasks require one member and no recurrence", repository.ErrTaskInvalid)
 		}
 	case "recurring":
-		if req.Frequency == nil || (*req.Frequency != "daily" && *req.Frequency != "weekly") {
-			return nil, fmt.Errorf("%w: frequency must be daily or weekly", repository.ErrTaskInvalid)
+		if req.Frequency == nil || (*req.Frequency != "daily" && *req.Frequency != "weekly" && *req.Frequency != "monthly") {
+			return nil, fmt.Errorf("%w: frequency must be daily, weekly, or monthly", repository.ErrTaskInvalid)
 		}
 	default:
 		return nil, fmt.Errorf("%w: unknown scheduleType", repository.ErrTaskInvalid)

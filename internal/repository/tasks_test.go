@@ -21,12 +21,30 @@ func TestNextTaskDue(t *testing.T) {
 		t.Fatal(err)
 	}
 	due := time.Date(2026, 3, 7, 20, 0, 0, 0, location)
-	next := NextTaskDue(due, "daily", location)
+	next := NextTaskDue(due, due, "daily", location)
 	if next.Hour() != 20 || next.Sub(due) != 23*time.Hour {
 		t.Fatalf("DST changed local deadline: %v", next)
 	}
-	if NextTaskDue(due, "weekly", location).Day() != 14 {
+	if NextTaskDue(due, due, "weekly", location).Day() != 14 {
 		t.Fatal("weekly recurrence")
+	}
+}
+
+func TestMonthlyTaskDue(t *testing.T) {
+	location, err := time.LoadLocation("Asia/Bangkok")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, year := range []int{2027, 2028} {
+		first := time.Date(year, time.December, 31, 1, 30, 0, 0, location)
+		due := first.UTC()
+		for _, month := range []time.Month{time.January, time.February, time.March, time.April} {
+			want := time.Date(year+1, month+1, 0, 1, 30, 0, 0, location)
+			due = NextTaskDue(due.UTC(), first.UTC(), "monthly", location)
+			if !due.Equal(want) {
+				t.Fatalf("monthly deadline = %v, want %v", due, want)
+			}
+		}
 	}
 }
 

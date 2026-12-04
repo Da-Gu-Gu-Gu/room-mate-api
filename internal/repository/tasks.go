@@ -63,8 +63,15 @@ func (r *TaskRepository) Create(ctx context.Context, task *model.Task) error {
 	})
 }
 
-// NextTaskDue advances calendar days in the task's time zone, preserving local wall time.
-func NextTaskDue(due time.Time, frequency string, location *time.Location) time.Time {
+// NextTaskDue uses the first local deadline as the anchor for monthly turns.
+func NextTaskDue(due, firstDue time.Time, frequency string, location *time.Location) time.Time {
+	if frequency == "monthly" {
+		local := due.In(location)
+		anchor := firstDue.In(location)
+		lastDay := time.Date(local.Year(), local.Month()+2, 0, 12, 0, 0, 0, location)
+		day := min(anchor.Day(), lastDay.Day())
+		return time.Date(lastDay.Year(), lastDay.Month(), day, anchor.Hour(), anchor.Minute(), anchor.Second(), anchor.Nanosecond(), location)
+	}
 	days := 1
 	if frequency == "weekly" {
 		days = 7
@@ -88,7 +95,7 @@ func createTaskOccurrence(tx *gorm.DB, task *model.Task, member model.TaskMember
 		if err != nil {
 			return err
 		}
-		next := NextTaskDue(due, *task.Frequency, location)
+		next := NextTaskDue(due, task.FirstDueAt, *task.Frequency, location)
 		if task.RepeatUntil == nil || !next.After(*task.RepeatUntil) {
 			task.NextDueAt = &next
 		}
@@ -247,7 +254,7 @@ func (r *TaskRepository) UpdateStatus(ctx context.Context, roomID, taskID, userI
 			}
 			// Paused dates are skipped without consuming rotation positions.
 			for task.NextDueAt != nil && !task.NextDueAt.After(now) {
-				next := NextTaskDue(*task.NextDueAt, *task.Frequency, location)
+				next := NextTaskDue(*task.NextDueAt, task.FirstDueAt, *task.Frequency, location)
 				task.NextDueAt = &next
 				if task.RepeatUntil != nil && next.After(*task.RepeatUntil) {
 					task.NextDueAt = nil

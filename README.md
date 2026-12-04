@@ -504,7 +504,7 @@ S3 Block Public Access settings must permit the policy if public reads are requi
 
 ## Tasks
 
-Apply migration `000015_tasks` before starting the updated server. Tasks use
+Apply migrations through `000016_monthly_tasks` before starting the updated server. Tasks use
 `tasks`, `task_members`, and `task_occurrences`. Each occurrence stores a single
 completion with an optional HTTPS `proofUrl`.
 
@@ -542,7 +542,7 @@ members endpoint and a future deadline:
 ```
 
 For a one-time task, use `scheduleType: "one_time"`, exactly one member, and omit
-`frequency` and `repeatUntil`. Daily and weekly recurrence follow calendar days
+`frequency` and `repeatUntil`. Monthly recurrence uses the original local day and time. Short months use their last day, then the original day resumes (January 31, February 28 or 29, March 31). Send `"frequency": "monthly"` for this schedule. Daily and weekly recurrence follow calendar days
 in the supplied IANA time zone. The cutoff includes a turn due at `repeatUntil`.
 The grace period defaults to 24 hours and accepts 0–10080 minutes.
 
