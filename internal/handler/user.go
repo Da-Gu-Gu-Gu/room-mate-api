@@ -24,7 +24,7 @@ func NewUserHandler(userService *service.UserService) *UserHandler {
 func (h *UserHandler) GetUsers(c *gin.Context) {
 	userList, err := h.userService.GetUsers()
 	if err != nil {
-		apiresponse.Error(c, http.StatusForbidden, "Something Wrong with user")
+		apiresponse.Error(c, apiresponse.CodeAccessForbidden)
 		return
 	}
 	apiresponse.Success(c, 200, userList)
@@ -34,21 +34,21 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 func (h *UserHandler) GetUserById(c *gin.Context) {
 	actorID, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 	userId, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid user id")
+		apiresponse.Error(c, apiresponse.CodeInvalidUserID)
 		return
 	}
 	if userId != actorID {
-		apiresponse.Error(c, http.StatusForbidden, "you can only access your own profile")
+		apiresponse.Error(c, apiresponse.CodeProfileForbidden)
 		return
 	}
 	user, err := h.userService.GetUserById(userId)
 	if err != nil {
-		apiresponse.Error(c, 400, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	apiresponse.Success(c, 200, user)
@@ -57,12 +57,12 @@ func (h *UserHandler) GetUserById(c *gin.Context) {
 func (h *UserHandler) CreateUser(c *gin.Context) {
 	var req dto.UserRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, 400, "Bad request")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	user, err := h.userService.CreateUser(&req)
 	if err != nil {
-		apiresponse.Error(c, http.StatusInternalServerError, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		return
 	}
 	apiresponse.Success(c, http.StatusCreated, user)
@@ -72,17 +72,17 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 func (h *UserHandler) UpdateUser(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	var userPayload dto.UserUpdateRequest
 	if err := c.ShouldBindJSON(&userPayload); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	updatedUser, err := h.userService.UpdateUser(userId, &userPayload)
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	apiresponse.Success(c, 200, updatedUser)
@@ -92,11 +92,11 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 func (h *UserHandler) DeleteUser(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	if err := h.userService.DeleteUser(userId); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 
@@ -107,18 +107,18 @@ func (h *UserHandler) DeleteUser(c *gin.Context) {
 func (h *UserHandler) CreateUserTheme(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	var req *dto.UserThemeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, 400, "Bad Request")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 
 	userTheme, err := h.userService.CreateUserTheme(userId, req)
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 
@@ -128,12 +128,12 @@ func (h *UserHandler) CreateUserTheme(c *gin.Context) {
 func (h *UserHandler) GetUserTheme(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, 400, "Bad Request")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	user, err := h.userService.GetUserTheme(userId)
 	if err != nil {
-		apiresponse.Error(c, 400, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	apiresponse.Success(c, 200, user)
@@ -142,13 +142,13 @@ func (h *UserHandler) GetUserTheme(c *gin.Context) {
 func (h *UserHandler) GetAboutMe(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, 400, "Bad Request")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	//
 	response, err := h.userService.GetAboutMe(userId)
 	if err != nil {
-		apiresponse.Error(c, 400, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	apiresponse.Success(c, 200, response)

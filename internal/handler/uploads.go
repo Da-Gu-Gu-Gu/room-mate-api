@@ -26,31 +26,31 @@ func NewUploadHandler(uploadService *service.UploadService) *UploadHandler {
 // Multipart form field: image.
 func (h *UploadHandler) UploadImage(c *gin.Context) {
 	if _, ok := currentUserID(c); !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxImageUploadSize+(1<<20))
 	fileHeader, err := c.FormFile("image")
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "image file is required")
+		apiresponse.Error(c, apiresponse.CodeImageRequired)
 		return
 	}
 	if fileHeader.Size > maxImageUploadSize {
-		apiresponse.Error(c, http.StatusRequestEntityTooLarge, "image must be 5 MB or smaller")
+		apiresponse.Error(c, apiresponse.CodeImageTooLarge)
 		return
 	}
 
 	file, err := fileHeader.Open()
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "unable to read image")
+		apiresponse.Error(c, apiresponse.CodeImageUnreadable)
 		return
 	}
 	defer file.Close()
 
 	imageBytes, err := io.ReadAll(io.LimitReader(file, maxImageUploadSize+1))
 	if err != nil || len(imageBytes) > maxImageUploadSize {
-		apiresponse.Error(c, http.StatusRequestEntityTooLarge, "image must be 5 MB or smaller")
+		apiresponse.Error(c, apiresponse.CodeImageTooLarge)
 		return
 	}
 
@@ -62,17 +62,17 @@ func (h *UploadHandler) UploadImage(c *gin.Context) {
 	}
 	extension, ok := allowedTypes[detected.String()]
 	if !ok {
-		apiresponse.Error(c, http.StatusBadRequest, "only JPEG, PNG, and WebP images are allowed")
+		apiresponse.Error(c, apiresponse.CodeImageFormat)
 		return
 	}
 
 	imageURL, err := h.uploadService.UploadImage(imageBytes, detected.String(), extension)
 	if err != nil {
 		if errors.Is(err, service.ErrRoomBillStorageUnavailable) {
-			apiresponse.Error(c, http.StatusServiceUnavailable, "image storage is not configured")
+			apiresponse.Error(c, apiresponse.CodeStorageUnavailable)
 			return
 		}
-		apiresponse.Error(c, http.StatusInternalServerError, "unable to upload image")
+		apiresponse.Error(c, apiresponse.CodeImageUploadFailed)
 		return
 	}
 

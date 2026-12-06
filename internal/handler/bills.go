@@ -21,7 +21,7 @@ func NewBillHandler(billService *service.BillService) *BillHandler {
 func (h *BillHandler) GetBillCategories(c *gin.Context) {
 	categories, err := h.billService.GetBillCategories()
 	if err != nil {
-		apiresponse.Error(c, http.StatusInternalServerError, "Failed to retrieve bill categories")
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		return
 	}
 

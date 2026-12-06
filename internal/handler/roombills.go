@@ -24,18 +24,18 @@ func NewRoomBillHandler(roomBillService *service.RoomBillService) *RoomBillHandl
 func (h *RoomBillHandler) CreateRoomBill(c *gin.Context) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	userID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
 	var req dto.RoomBillRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid request payload")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	req.RoomID = roomID
@@ -45,9 +45,9 @@ func (h *RoomBillHandler) CreateRoomBill(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrRoomBillStorageUnavailable):
-			apiresponse.Error(c, http.StatusServiceUnavailable, "image storage is not configured")
+			apiresponse.Error(c, apiresponse.CodeStorageUnavailable)
 		case errors.Is(err, service.ErrInvalidReceiptImageURL):
-			apiresponse.Error(c, http.StatusBadRequest, err.Error())
+			apiresponse.Error(c, apiresponse.CodeInvalidReceipt)
 		default:
 			respondRoomError(c, err)
 		}
@@ -59,12 +59,12 @@ func (h *RoomBillHandler) CreateRoomBill(c *gin.Context) {
 func (h *RoomBillHandler) GetRoomBills(c *gin.Context) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	userID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
@@ -79,17 +79,17 @@ func (h *RoomBillHandler) GetRoomBills(c *gin.Context) {
 func (h *RoomBillHandler) GetRoomBillByID(c *gin.Context) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	billID, err := uuid.Parse(c.Param("billId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid bill ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidBillID)
 		return
 	}
 	userID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
@@ -104,23 +104,23 @@ func (h *RoomBillHandler) GetRoomBillByID(c *gin.Context) {
 func (h *RoomBillHandler) CreateRoomBillShares(c *gin.Context) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	billID, err := uuid.Parse(c.Param("billId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid bill ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidBillID)
 		return
 	}
 	requesterID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
 	var req dto.CreateRoomBillSharesRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid request payload")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 
@@ -128,15 +128,17 @@ func (h *RoomBillHandler) CreateRoomBillShares(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, repository.ErrRoomBillNotFound):
-			apiresponse.Error(c, http.StatusNotFound, "room bill not found")
+			apiresponse.Error(c, apiresponse.CodeBillNotFound)
 		case errors.Is(err, repository.ErrRoomBillShareForbidden):
-			apiresponse.Error(c, http.StatusForbidden, "you or one of the selected users is not an active member of this room")
-		case errors.Is(err, repository.ErrRoomBillShareTotal), errors.Is(err, repository.ErrInvalidRoomBillShares):
-			apiresponse.Error(c, http.StatusBadRequest, err.Error())
+			apiresponse.Error(c, apiresponse.CodeShareForbidden)
+		case errors.Is(err, repository.ErrRoomBillShareTotal):
+			apiresponse.Error(c, apiresponse.CodeShareTotalMismatch)
+		case errors.Is(err, repository.ErrInvalidRoomBillShares):
+			apiresponse.Error(c, apiresponse.CodeInvalidShares)
 		case errors.Is(err, repository.ErrRoomBillSharesAlreadyAssigned):
-			apiresponse.Error(c, http.StatusConflict, err.Error())
+			apiresponse.Error(c, apiresponse.CodeSharesAlreadyAssigned)
 		default:
-			apiresponse.Error(c, http.StatusInternalServerError, "internal server error")
+			apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		}
 		return
 	}
@@ -146,17 +148,17 @@ func (h *RoomBillHandler) CreateRoomBillShares(c *gin.Context) {
 func (h *RoomBillHandler) GetRoomBillShares(c *gin.Context) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	billID, err := uuid.Parse(c.Param("billId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid bill ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidBillID)
 		return
 	}
 	userID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
@@ -164,11 +166,11 @@ func (h *RoomBillHandler) GetRoomBillShares(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, repository.ErrRoomBillNotFound):
-			apiresponse.Error(c, http.StatusNotFound, "room bill not found")
+			apiresponse.Error(c, apiresponse.CodeBillNotFound)
 		case errors.Is(err, repository.ErrRoomBillShareForbidden):
-			apiresponse.Error(c, http.StatusForbidden, "you are not an active member of this room")
+			apiresponse.Error(c, apiresponse.CodeShareForbidden)
 		default:
-			apiresponse.Error(c, http.StatusInternalServerError, "internal server error")
+			apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		}
 		return
 	}
@@ -178,33 +180,35 @@ func (h *RoomBillHandler) GetRoomBillShares(c *gin.Context) {
 func (h *RoomBillHandler) CreateRoomBillPayment(c *gin.Context) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	billID, err := uuid.Parse(c.Param("billId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid bill ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidBillID)
 		return
 	}
 	userID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
 	var req dto.CreateRoomBillPaymentRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid request payload")
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 
 	payment, err := h.roomBillService.CreateRoomBillPayment(roomID, billID, userID, &req)
 	if err != nil {
 		switch {
+		case errors.Is(err, repository.ErrPaymentAmount):
+			apiresponse.Error(c, apiresponse.CodeInvalidPaymentAmount)
 		case errors.Is(err, repository.ErrRoomBillNotFound):
-			apiresponse.Error(c, http.StatusNotFound, "room bill not found")
+			apiresponse.Error(c, apiresponse.CodeBillNotFound)
 		default:
-			apiresponse.Error(c, http.StatusInternalServerError, "internal server error")
+			apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		}
 		return
 	}
@@ -226,36 +230,38 @@ func (h *RoomBillHandler) RejectRoomBillPayment(c *gin.Context) {
 func (h *RoomBillHandler) reviewRoomBillPayment(c *gin.Context, approved bool) {
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	billID, err := uuid.Parse(c.Param("billId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid bill ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidBillID)
 		return
 	}
 	paymentID, err := uuid.Parse(c.Param("paymentId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid payment ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidPaymentID)
 		return
 	}
 	reviewerID, ok := currentUserID(c)
 	if !ok {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return
 	}
 
 	payment, err := h.roomBillService.ReviewRoomBillPayment(roomID, billID, paymentID, reviewerID, approved)
 	if err != nil {
 		switch {
-		case errors.Is(err, repository.ErrRoomBillNotFound), errors.Is(err, repository.ErrRoomBillPaymentNotFound):
-			apiresponse.Error(c, http.StatusNotFound, "room bill or payment not found")
+		case errors.Is(err, repository.ErrRoomBillNotFound):
+			apiresponse.Error(c, apiresponse.CodeBillNotFound)
+		case errors.Is(err, repository.ErrRoomBillPaymentNotFound):
+			apiresponse.Error(c, apiresponse.CodePaymentNotFound)
 		case errors.Is(err, repository.ErrRoomBillReviewForbidden):
-			apiresponse.Error(c, http.StatusForbidden, "only the bill creator can review payments")
+			apiresponse.Error(c, apiresponse.CodeReviewForbidden)
 		case errors.Is(err, repository.ErrRoomBillPaymentNotPending):
-			apiresponse.Error(c, http.StatusConflict, "payment has already been reviewed")
+			apiresponse.Error(c, apiresponse.CodePaymentAlreadyReviewed)
 		default:
-			apiresponse.Error(c, http.StatusInternalServerError, "internal server error")
+			apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		}
 		return
 	}

@@ -15,6 +15,7 @@ import (
 )
 
 var (
+	ErrPaymentAmount                 = errors.New("invalid payment amount")
 	ErrRoomBillNotFound              = errors.New("room bill not found")
 	ErrRoomBillShareForbidden        = errors.New("user is not an active member of this room")
 	ErrRoomBillShareTotal            = errors.New("assigned share amounts must equal the bill total")
@@ -61,7 +62,7 @@ func (r *roomBillRepository) CanCreate(roomID, userID uuid.UUID) error {
 		return err
 	}
 	if !ok {
-		return errors.New("user not belong to this room, cannot create room bill")
+		return ErrRoomMemberForbidden
 	}
 	return nil
 }
@@ -91,7 +92,7 @@ func (r *roomBillRepository) GetRoomBills(roomID, userID uuid.UUID) ([]*model.Ro
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("user not belong to this room, cannot create room bill")
+		return nil, ErrRoomMemberForbidden
 	}
 	var bills []*model.RoomBill
 	if err := r.db.Where("room_id = ?", roomID).Find(&bills).Error; err != nil {
@@ -106,12 +107,12 @@ func (r *roomBillRepository) GetRoomBillById(roomID, userID, billID uuid.UUID) (
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.New("user not belong to this room, cannot create room bill")
+		return nil, ErrRoomMemberForbidden
 	}
 	var bill model.RoomBill
 	if err := r.db.Where("room_id = ? AND id = ?", roomID, billID).First(&bill).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("room bill not found")
+			return nil, ErrRoomBillNotFound
 		}
 		return nil, err
 	}
@@ -317,7 +318,7 @@ func (r *roomBillRepository) CreatePayment(roomID, billID, userID uuid.UUID, pay
 	remainingCents := totalCents - totalPaidCents
 
 	if paymentCents <= 0 || paymentCents > remainingCents {
-		return nil, fmt.Errorf("invalid payment amount: must be greater than 0 and less than or equal to remaining amount of %.2f", float64(remainingCents)/100)
+		return nil, fmt.Errorf("%w: must be greater than 0 and less than or equal to remaining amount of %.2f", ErrPaymentAmount, float64(remainingCents)/100)
 	}
 
 	if err := r.db.Create(payment).Error; err != nil {

@@ -17,8 +17,10 @@ func TestEnvelope(t *testing.T) {
 	}{
 		{"created", func(c *gin.Context) { Success(c, 201, []int{1}) }, 201, `{"code":0,"data":[1],"message":"Created"}`},
 		{"message only", func(c *gin.Context) { Message(c, "Saved") }, 200, `{"code":0,"data":null,"message":"Saved"}`},
-		{"conflict", func(c *gin.Context) { Error(c, 409, "Already reviewed") }, 409, `{"code":409,"data":null,"message":"Already reviewed"}`},
-		{"internal error", func(c *gin.Context) { Error(c, 500, "private details") }, 500, `{"code":500,"data":null,"message":"Internal Server Error"}`},
+		{"conflict", func(c *gin.Context) { Error(c, CodePaymentAlreadyReviewed) }, 409, `{"code":1088,"data":null,"message":"This payment has already been reviewed."}`},
+		{"already in room", func(c *gin.Context) { Error(c, CodeAlreadyInRoom) }, 409, `{"code":1041,"data":null,"message":"You already belong to an active room"}`},
+		{"expired session", func(c *gin.Context) { Error(c, CodeSessionExpired) }, 401, `{"code":1001,"data":null,"message":"Session expired"}`},
+		{"internal error", func(c *gin.Context) { Error(c, ErrorCode(-1)) }, 500, `{"code":1014,"data":null,"message":"Internal Server Error"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := httptest.NewRecorder()

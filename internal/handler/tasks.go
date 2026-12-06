@@ -27,14 +27,14 @@ func taskIDs(c *gin.Context) (uuid.UUID, uuid.UUID, uuid.UUID, bool) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return uuid.Nil, uuid.Nil, uuid.Nil, false
 	}
 	taskID := uuid.Nil
 	if c.Param("taskId") != "" {
 		taskID, err = uuid.Parse(c.Param("taskId"))
 		if err != nil {
-			apiresponse.Error(c, http.StatusBadRequest, "invalid task ID")
+			apiresponse.Error(c, apiresponse.CodeInvalidTaskID)
 			return uuid.Nil, uuid.Nil, uuid.Nil, false
 		}
 	}
@@ -44,12 +44,12 @@ func taskIDs(c *gin.Context) (uuid.UUID, uuid.UUID, uuid.UUID, bool) {
 func taskPage(c *gin.Context) (int, int, bool) {
 	limit, err := strconv.Atoi(c.DefaultQuery("limit", "50"))
 	if err != nil || limit < 1 || limit > 100 {
-		apiresponse.Error(c, 400, "limit must be between 1 and 100")
+		apiresponse.Error(c, apiresponse.CodeInvalidLimit)
 		return 0, 0, false
 	}
 	offset, err := strconv.Atoi(c.DefaultQuery("offset", "0"))
 	if err != nil || offset < 0 {
-		apiresponse.Error(c, 400, "offset must be nonnegative")
+		apiresponse.Error(c, apiresponse.CodeInvalidOffset)
 		return 0, 0, false
 	}
 	return limit, offset, true
@@ -58,15 +58,15 @@ func taskPage(c *gin.Context) (int, int, bool) {
 func taskError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, repository.ErrTaskInvalid):
-		apiresponse.Error(c, 400, err.Error())
+		apiresponse.Error(c, apiresponse.CodeTaskInvalid)
 	case errors.Is(err, repository.ErrRoomMemberForbidden):
-		apiresponse.Error(c, 403, "task access forbidden")
+		apiresponse.Error(c, apiresponse.CodeTaskForbidden)
 	case errors.Is(err, gorm.ErrRecordNotFound):
-		apiresponse.Error(c, 404, "task or occurrence not found")
+		apiresponse.Error(c, apiresponse.CodeTaskNotFound)
 	case errors.Is(err, repository.ErrTaskConflict):
-		apiresponse.Error(c, 409, err.Error())
+		apiresponse.Error(c, apiresponse.CodeTaskConflict)
 	default:
-		apiresponse.Error(c, 500, "internal server error")
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 	}
 }
 
@@ -77,7 +77,7 @@ func (h *TaskHandler) Create(c *gin.Context) {
 	}
 	var req dto.CreateTaskRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, 400, "invalid task payload")
+		apiresponse.Error(c, apiresponse.CodeTaskInvalid)
 		return
 	}
 	task, err := h.service.Create(c.Request.Context(), roomID, userID, req)
@@ -142,12 +142,12 @@ func (h *TaskHandler) Complete(c *gin.Context) {
 	}
 	occurrenceID, err := uuid.Parse(c.Param("occurrenceId"))
 	if err != nil {
-		apiresponse.Error(c, 400, "invalid occurrence ID")
+		apiresponse.Error(c, apiresponse.CodeInvalidOccurrenceID)
 		return
 	}
 	var req dto.CompleteTaskRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, 400, "invalid completion payload")
+		apiresponse.Error(c, apiresponse.CodeInvalidCompletion)
 		return
 	}
 	occurrence, err := h.service.Complete(c.Request.Context(), roomID, taskID, occurrenceID, userID, req)
@@ -167,7 +167,7 @@ func (h *TaskHandler) Status(c *gin.Context) {
 		Status string `json:"status"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil || (req.Status != "active" && req.Status != "paused" && req.Status != "archived") {
-		apiresponse.Error(c, 400, "status must be active, paused, or archived")
+		apiresponse.Error(c, apiresponse.CodeInvalidTaskStatus)
 		return
 	}
 	if err := h.service.Repository.UpdateStatus(c.Request.Context(), roomID, taskID, userID, req.Status, time.Now()); err != nil {
@@ -186,7 +186,7 @@ func (h *TaskHandler) Members(c *gin.Context) {
 		MemberIDs []uuid.UUID `json:"memberIds"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, 400, "invalid members payload")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoster)
 		return
 	}
 	if err := h.service.ReplaceMembers(c.Request.Context(), roomID, taskID, userID, req.MemberIDs); err != nil {

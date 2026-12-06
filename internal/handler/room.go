@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"room-mate-api/internal/apiresponse"
+	"room-mate-api/internal/repository"
 
 	"room-mate-api/internal/dto"
 	"room-mate-api/internal/middleware"
@@ -24,7 +25,7 @@ func NewRoomHandler(roomService *service.RoomService) *RoomHandler {
 func currentUserID(c *gin.Context) (uuid.UUID, bool) {
 	id, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		apiresponse.Error(c, http.StatusUnauthorized, "invalid authenticated user")
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return uuid.Nil, false
 	}
 	return id, true
@@ -32,14 +33,16 @@ func currentUserID(c *gin.Context) (uuid.UUID, bool) {
 
 func respondRoomError(c *gin.Context, err error) {
 	switch {
-	case errors.Is(err, service.ErrForbidden):
-		apiresponse.Error(c, http.StatusForbidden, "you do not have permission to access this room")
+	case errors.Is(err, repository.ErrRoomBillNotFound):
+		apiresponse.Error(c, apiresponse.CodeBillNotFound)
+	case errors.Is(err, service.ErrForbidden), errors.Is(err, repository.ErrRoomMemberForbidden):
+		apiresponse.Error(c, apiresponse.CodeRoomForbidden)
 	case errors.Is(err, service.ErrNotFound):
-		apiresponse.Error(c, http.StatusNotFound, "room not found")
+		apiresponse.Error(c, apiresponse.CodeRoomNotFound)
 	case errors.Is(err, service.ErrAlreadyInRoom):
-		apiresponse.Error(c, http.StatusConflict, "you already belong to an active room")
+		apiresponse.Error(c, apiresponse.CodeAlreadyInRoom)
 	default:
-		apiresponse.Error(c, http.StatusInternalServerError, "internal server error")
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 	}
 }
 
@@ -50,7 +53,7 @@ func (h *RoomHandler) CreateRoom(c *gin.Context) {
 	}
 	var payload dto.RoomRequest
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	payload.CreatedBy = userID
@@ -70,7 +73,7 @@ func (h *RoomHandler) GetRoomById(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	room, err := h.roomService.GetRoomById(userID, roomID)
@@ -88,12 +91,12 @@ func (h *RoomHandler) UpdateRoom(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	var payload dto.UpdateRoomRequest
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	updatedRoom, err := h.roomService.UpdateRoom(userID, roomID, &payload)
@@ -111,7 +114,7 @@ func (h *RoomHandler) DeleteRoom(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	if err := h.roomService.DeleteRoom(userID, roomID); err != nil {

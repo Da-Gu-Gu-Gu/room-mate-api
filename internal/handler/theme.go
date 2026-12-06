@@ -24,18 +24,18 @@ func NewThemeHandler(themeService *service.ThemeService) *ThemeHandler {
 func (h *ThemeHandler) GetThemeById(c *gin.Context) {
 	themeID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, 400, "invalid theme id")
+		apiresponse.Error(c, apiresponse.CodeInvalidThemeID)
 		return
 	}
 	// log.Println("Received theme ID:", themeID)
 	if themeID == uuid.Nil {
-		apiresponse.Error(c, 400, "theme id is required")
+		apiresponse.Error(c, apiresponse.CodeThemeIDRequired)
 		return
 	}
 
 	theme, err := h.themeService.GetByThemeID(themeID)
 	if err != nil {
-		apiresponse.Error(c, 404, err.Error())
+		apiresponse.Error(c, apiresponse.CodeThemeNotFound)
 		return
 	}
 
@@ -45,7 +45,7 @@ func (h *ThemeHandler) GetThemeById(c *gin.Context) {
 func (h *ThemeHandler) GetThemes(c *gin.Context) {
 	thems, err := h.themeService.GetThemes()
 	if err != nil {
-		apiresponse.Error(c, 404, err.Error())
+		apiresponse.Error(c, apiresponse.CodeThemeNotFound)
 		return
 	}
 	apiresponse.Success(c, 200, thems)
@@ -55,12 +55,12 @@ func (h *ThemeHandler) CreateTheme(c *gin.Context) {
 	var req dto.ThemeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		log.Print("here got error")
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	theme, err := h.themeService.CreateTheme(&req)
 	if err != nil {
-		apiresponse.Error(c, http.StatusInternalServerError, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		return
 	}
 	apiresponse.Success(c, http.StatusCreated, theme)
@@ -69,17 +69,17 @@ func (h *ThemeHandler) CreateTheme(c *gin.Context) {
 func (h *ThemeHandler) UpdateTheme(c *gin.Context) {
 	themeId, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, 400, "invalid theme id")
+		apiresponse.Error(c, apiresponse.CodeInvalidThemeID)
 		return
 	}
 	var req dto.UpdateThemeRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	updatedTheme, err := h.themeService.UpdateTheme(themeId, &req)
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	apiresponse.Success(c, http.StatusCreated, updatedTheme)
@@ -89,12 +89,12 @@ func (h *ThemeHandler) UpdateTheme(c *gin.Context) {
 func (h *ThemeHandler) DeleteTheme(c *gin.Context) {
 	themeId, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, 400, "invalid theme id")
+		apiresponse.Error(c, apiresponse.CodeInvalidThemeID)
 		return
 	}
 	err = h.themeService.DeleteTheme(themeId)
 	if err != nil {
-		apiresponse.Error(c, 404, err.Error())
+		apiresponse.Error(c, apiresponse.CodeThemeNotFound)
 		return
 	}
 	apiresponse.Message(c, "Theme deleted successfully")

@@ -23,10 +23,12 @@ func Message(c *gin.Context, message string) {
 	c.JSON(http.StatusOK, Envelope{Code: CodeSuccess, Message: message})
 }
 
-// Error uses the standard HTTP status number as the stable application error code.
-func Error(c *gin.Context, status int, message string) {
-	if message == "" || status == http.StatusInternalServerError {
-		message = http.StatusText(status)
+// Error looks up both the HTTP status and public message using the application code.
+func Error(c *gin.Context, code ErrorCode) {
+	def, ok := catalog[code]
+	if !ok {
+		code = CodeInternalFailure
+		def = catalog[code]
 	}
-	c.AbortWithStatusJSON(status, Envelope{Code: status, Message: message})
+	c.AbortWithStatusJSON(def.status, Envelope{Code: int(code), Message: def.message})
 }

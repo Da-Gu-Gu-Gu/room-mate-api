@@ -26,7 +26,7 @@ func (h *RoomMember) GetMyInvitations(c *gin.Context) {
 	}
 	invitations, err := h.roomMemberService.GetMyInvitations(userID)
 	if err != nil {
-		apiresponse.Error(c, http.StatusInternalServerError, "could not load invitations")
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		return
 	}
 	apiresponse.Success(c, http.StatusOK, invitations)
@@ -39,7 +39,7 @@ func (h *RoomMember) GetRoomDetail(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	members, err := h.roomMemberService.GetRoomDetail(userID, roomID)
@@ -57,14 +57,14 @@ func (h *RoomMember) Invite(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	var req struct {
 		InviteeID uuid.UUID `json:"inviteeId" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "inviteeId must be a valid UUID")
+		apiresponse.Error(c, apiresponse.CodeInvalidInviteeID)
 		return
 	}
 	invitation, err := h.roomMemberService.Invite(c.Request.Context(), roomID, inviterID, req.InviteeID)
@@ -90,7 +90,7 @@ func (h *RoomMember) respondToInvitation(c *gin.Context, accept bool) {
 	}
 	invitationID, err := uuid.Parse(c.Param("invitationId"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid invitation id")
+		apiresponse.Error(c, apiresponse.CodeInvalidInvitationID)
 		return
 	}
 	if err := h.roomMemberService.RespondInvitation(c.Request.Context(), invitationID, userID, accept); err != nil {
@@ -111,14 +111,14 @@ func (h *RoomMember) TransferOwnership(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	var req struct {
 		NewOwnerID uuid.UUID `json:"newOwnerId" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "newOwnerId must be a valid UUID")
+		apiresponse.Error(c, apiresponse.CodeInvalidOwnerID)
 		return
 	}
 	if err := h.roomMemberService.TransferOwnership(c.Request.Context(), roomID, ownerID, req.NewOwnerID); err != nil {
@@ -135,7 +135,7 @@ func (h *RoomMember) LeaveRoom(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		apiresponse.Error(c, http.StatusBadRequest, "invalid room id")
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	if err := h.roomMemberService.LeaveRoom(c.Request.Context(), roomID, userID); err != nil {
@@ -148,16 +148,26 @@ func (h *RoomMember) LeaveRoom(c *gin.Context) {
 func respondRoomMemberError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, service.ErrRoomMemberForbidden):
-		apiresponse.Error(c, http.StatusForbidden, "you do not have permission to perform this action")
-	case errors.Is(err, service.ErrAlreadyInRoom), errors.Is(err, service.ErrPendingInvitationExists):
-		apiresponse.Error(c, http.StatusConflict, err.Error())
-	case errors.Is(err, service.ErrInvitationNotFound), errors.Is(err, service.ErrNotFound):
-		apiresponse.Error(c, http.StatusNotFound, "room, user, or invitation not found")
-	case errors.Is(err, service.ErrInvitationNotPending), errors.Is(err, service.ErrOwnerCannotLeave), errors.Is(err, service.ErrCannotTransferToSelf), errors.Is(err, service.ErrTargetNotActiveMember):
-		apiresponse.Error(c, http.StatusConflict, err.Error())
+		apiresponse.Error(c, apiresponse.CodeRoomForbidden)
+	case errors.Is(err, service.ErrAlreadyInRoom):
+		apiresponse.Error(c, apiresponse.CodeAlreadyInRoom)
+	case errors.Is(err, service.ErrPendingInvitationExists):
+		apiresponse.Error(c, apiresponse.CodePendingInvitationExists)
+	case errors.Is(err, service.ErrInvitationNotFound):
+		apiresponse.Error(c, apiresponse.CodeInvitationNotFound)
+	case errors.Is(err, service.ErrNotFound):
+		apiresponse.Error(c, apiresponse.CodeResourceNotFound)
+	case errors.Is(err, service.ErrInvitationNotPending):
+		apiresponse.Error(c, apiresponse.CodeInvitationNotPending)
+	case errors.Is(err, service.ErrOwnerCannotLeave):
+		apiresponse.Error(c, apiresponse.CodeOwnerCannotLeave)
+	case errors.Is(err, service.ErrCannotTransferToSelf):
+		apiresponse.Error(c, apiresponse.CodeCannotTransferToSelf)
+	case errors.Is(err, service.ErrTargetNotActiveMember):
+		apiresponse.Error(c, apiresponse.CodeTargetNotActiveMember)
 	case errors.Is(err, service.ErrNotActiveRoomMember):
-		apiresponse.Error(c, http.StatusBadRequest, err.Error())
+		apiresponse.Error(c, apiresponse.CodeNotActiveRoomMember)
 	default:
-		apiresponse.Error(c, http.StatusInternalServerError, "internal server error")
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 	}
 }
