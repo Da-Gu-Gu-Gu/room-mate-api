@@ -3,6 +3,8 @@ package router
 import (
 	"context"
 	"log"
+	"net/http"
+	"room-mate-api/internal/apiresponse"
 
 	"room-mate-api/internal/config"
 	"room-mate-api/internal/handler"
@@ -16,7 +18,18 @@ import (
 )
 
 func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
-	router := gin.Default()
+	router := gin.New()
+	router.HandleMethodNotAllowed = true
+	router.RedirectTrailingSlash = false
+	router.Use(gin.Logger(), gin.CustomRecovery(func(c *gin.Context, recovered any) {
+		apiresponse.Error(c, http.StatusInternalServerError, "")
+	}))
+	router.NoRoute(func(c *gin.Context) {
+		apiresponse.Error(c, http.StatusNotFound, "Route not found")
+	})
+	router.NoMethod(func(c *gin.Context) {
+		apiresponse.Error(c, http.StatusMethodNotAllowed, "Method not allowed")
+	})
 
 	themeRepository := repository.NewThemeRepository(db)
 	themeService := service.NewThemeService(themeRepository)
@@ -132,11 +145,11 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	}
 
 	router.GET("/hello", func(c *gin.Context) {
-		c.JSON(200, gin.H{"message": "Hello, World!"})
+		apiresponse.Message(c, "Hello, World!")
 	})
 	return router
 }
 
 func SampleRouteHandler(c *gin.Context) {
-	c.JSON(501, gin.H{"message": "This is a sample route"})
+	apiresponse.Error(c, http.StatusNotImplemented, "This is a sample route")
 }

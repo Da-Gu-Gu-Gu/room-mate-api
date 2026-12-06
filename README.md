@@ -164,6 +164,21 @@ Do not edit migrations that have already been applied to a database. Add a new p
 
 ## API conventions
 
+Every JSON response contains `code`, `data`, and `message`. Successful requests use code 0 and preserve their HTTP success status. The examples of resource payloads below describe the contents of `data`. Clients should read the token from `data.AccessToken` and profile data from `data` on GET /me.
+
+```json
+{"code":0,"data":{"tasks":[]},"message":"OK"}
+```
+
+Error codes use the standard HTTP status number. For example, 400 means invalid input, 401 unauthenticated, 403 forbidden, 404 missing resource, 405 unsupported method, 409 conflict, 413 oversized upload, 500 internal failure and 503 unavailable service. Use the numeric code for client logic. Messages can vary by operation.
+
+```json
+{"code":401,"data":null,"message":"invalid or expired token"}
+```
+
+Message-only successes return HTTP 200 with code 0 and null data, including task status and roster updates.
+
+
 - Base path: /api/v1.
 - All routes under /api/v1 require Authorization: Bearer <access-token>, except POST /auth/google and POST /auth/apple.
 - GET /hello is also public and is outside the /api/v1 group.
