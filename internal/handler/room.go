@@ -3,6 +3,8 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"room-mate-api/internal/apiresponse"
+	"room-mate-api/internal/repository"
 
 	"room-mate-api/internal/dto"
 	"room-mate-api/internal/middleware"
@@ -23,7 +25,7 @@ func NewRoomHandler(roomService *service.RoomService) *RoomHandler {
 func currentUserID(c *gin.Context) (uuid.UUID, bool) {
 	id, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid authenticated user"})
+		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 		return uuid.Nil, false
 	}
 	return id, true
@@ -31,14 +33,16 @@ func currentUserID(c *gin.Context) (uuid.UUID, bool) {
 
 func respondRoomError(c *gin.Context, err error) {
 	switch {
-	case errors.Is(err, service.ErrForbidden):
-		c.JSON(http.StatusForbidden, gin.H{"error": "you do not have permission to access this room"})
+	case errors.Is(err, repository.ErrRoomBillNotFound):
+		apiresponse.Error(c, apiresponse.CodeBillNotFound)
+	case errors.Is(err, service.ErrForbidden), errors.Is(err, repository.ErrRoomMemberForbidden):
+		apiresponse.Error(c, apiresponse.CodeRoomForbidden)
 	case errors.Is(err, service.ErrNotFound):
-		c.JSON(http.StatusNotFound, gin.H{"error": "room not found"})
+		apiresponse.Error(c, apiresponse.CodeRoomNotFound)
 	case errors.Is(err, service.ErrAlreadyInRoom):
-		c.JSON(http.StatusConflict, gin.H{"error": "you already belong to an active room"})
+		apiresponse.Error(c, apiresponse.CodeAlreadyInRoom)
 	default:
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 	}
 }
 
@@ -49,7 +53,7 @@ func (h *RoomHandler) CreateRoom(c *gin.Context) {
 	}
 	var payload dto.RoomRequest
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	payload.CreatedBy = userID
@@ -59,7 +63,7 @@ func (h *RoomHandler) CreateRoom(c *gin.Context) {
 		respondRoomError(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, createdRoom)
+	apiresponse.Success(c, http.StatusCreated, createdRoom)
 }
 
 func (h *RoomHandler) GetRoomById(c *gin.Context) {
@@ -69,7 +73,7 @@ func (h *RoomHandler) GetRoomById(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid room id"})
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	room, err := h.roomService.GetRoomById(userID, roomID)
@@ -77,7 +81,7 @@ func (h *RoomHandler) GetRoomById(c *gin.Context) {
 		respondRoomError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, room)
+	apiresponse.Success(c, http.StatusOK, room)
 }
 
 func (h *RoomHandler) UpdateRoom(c *gin.Context) {
@@ -87,12 +91,12 @@ func (h *RoomHandler) UpdateRoom(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid room id"})
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	var payload dto.UpdateRoomRequest
 	if err := c.ShouldBindJSON(&payload); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	updatedRoom, err := h.roomService.UpdateRoom(userID, roomID, &payload)
@@ -100,7 +104,7 @@ func (h *RoomHandler) UpdateRoom(c *gin.Context) {
 		respondRoomError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, updatedRoom)
+	apiresponse.Success(c, http.StatusOK, updatedRoom)
 }
 
 func (h *RoomHandler) DeleteRoom(c *gin.Context) {
@@ -110,12 +114,12 @@ func (h *RoomHandler) DeleteRoom(c *gin.Context) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid room id"})
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
 	if err := h.roomService.DeleteRoom(userID, roomID); err != nil {
 		respondRoomError(c, err)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "room deleted successfully"})
+	apiresponse.Message(c, "room deleted successfully")
 }

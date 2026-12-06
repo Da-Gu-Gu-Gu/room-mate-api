@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"room-mate-api/internal/apiresponse"
 	"room-mate-api/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -20,9 +21,9 @@ func NewBillHandler(billService *service.BillService) *BillHandler {
 func (h *BillHandler) GetBillCategories(c *gin.Context) {
 	categories, err := h.billService.GetBillCategories()
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to retrieve bill categories"})
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 		return
 	}
 
-	c.JSON(http.StatusOK, categories)
+	apiresponse.Success(c, http.StatusOK, categories)
 }

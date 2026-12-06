@@ -3,6 +3,7 @@ package handler
 import (
 	"errors"
 	"net/http"
+	"room-mate-api/internal/apiresponse"
 	"strconv"
 	"time"
 
@@ -26,14 +27,14 @@ func taskIDs(c *gin.Context) (uuid.UUID, uuid.UUID, uuid.UUID, bool) {
 	}
 	roomID, err := uuid.Parse(c.Param("id"))
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid room ID"})
+		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return uuid.Nil, uuid.Nil, uuid.Nil, false
 	}
 	taskID := uuid.Nil
 	if c.Param("taskId") != "" {
 		taskID, err = uuid.Parse(c.Param("taskId"))
 		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid task ID"})
+			apiresponse.Error(c, apiresponse.CodeInvalidTaskID)
 			return uuid.Nil, uuid.Nil, uuid.Nil, false
 		}
 	}
@@ -43,12 +44,12 @@ func taskIDs(c *gin.Context) (uuid.UUID, uuid.UUID, uuid.UUID, bool) {
 func taskPage(c *gin.Context) (int, int, bool) {
 	limit, err := strconv.Atoi(c.DefaultQuery("limit", "50"))
 	if err != nil || limit < 1 || limit > 100 {
-		c.JSON(400, gin.H{"error": "limit must be between 1 and 100"})
+		apiresponse.Error(c, apiresponse.CodeInvalidLimit)
 		return 0, 0, false
 	}
 	offset, err := strconv.Atoi(c.DefaultQuery("offset", "0"))
 	if err != nil || offset < 0 {
-		c.JSON(400, gin.H{"error": "offset must be nonnegative"})
+		apiresponse.Error(c, apiresponse.CodeInvalidOffset)
 		return 0, 0, false
 	}
 	return limit, offset, true
@@ -57,15 +58,15 @@ func taskPage(c *gin.Context) (int, int, bool) {
 func taskError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, repository.ErrTaskInvalid):
-		c.JSON(400, gin.H{"error": err.Error()})
+		apiresponse.Error(c, apiresponse.CodeTaskInvalid)
 	case errors.Is(err, repository.ErrRoomMemberForbidden):
-		c.JSON(403, gin.H{"error": "task access forbidden"})
+		apiresponse.Error(c, apiresponse.CodeTaskForbidden)
 	case errors.Is(err, gorm.ErrRecordNotFound):
-		c.JSON(404, gin.H{"error": "task or occurrence not found"})
+		apiresponse.Error(c, apiresponse.CodeTaskNotFound)
 	case errors.Is(err, repository.ErrTaskConflict):
-		c.JSON(409, gin.H{"error": err.Error()})
+		apiresponse.Error(c, apiresponse.CodeTaskConflict)
 	default:
-		c.JSON(500, gin.H{"error": "internal server error"})
+		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 	}
 }
 
@@ -76,7 +77,7 @@ func (h *TaskHandler) Create(c *gin.Context) {
 	}
 	var req dto.CreateTaskRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(400, gin.H{"error": "invalid task payload"})
+		apiresponse.Error(c, apiresponse.CodeTaskInvalid)
 		return
 	}
 	task, err := h.service.Create(c.Request.Context(), roomID, userID, req)
@@ -84,7 +85,7 @@ func (h *TaskHandler) Create(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	c.JSON(http.StatusCreated, task)
+	apiresponse.Success(c, http.StatusCreated, task)
 }
 
 func (h *TaskHandler) List(c *gin.Context) {
@@ -101,7 +102,7 @@ func (h *TaskHandler) List(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	c.JSON(200, gin.H{"tasks": tasks})
+	apiresponse.Success(c, 200, gin.H{"tasks": tasks})
 }
 
 func (h *TaskHandler) Get(c *gin.Context) {
@@ -114,7 +115,7 @@ func (h *TaskHandler) Get(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	c.JSON(200, task)
+	apiresponse.Success(c, 200, task)
 }
 
 func (h *TaskHandler) Occurrences(c *gin.Context) {
@@ -131,7 +132,7 @@ func (h *TaskHandler) Occurrences(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	c.JSON(200, gin.H{"occurrences": occurrences})
+	apiresponse.Success(c, 200, gin.H{"occurrences": occurrences})
 }
 
 func (h *TaskHandler) Complete(c *gin.Context) {
@@ -141,12 +142,12 @@ func (h *TaskHandler) Complete(c *gin.Context) {
 	}
 	occurrenceID, err := uuid.Parse(c.Param("occurrenceId"))
 	if err != nil {
-		c.JSON(400, gin.H{"error": "invalid occurrence ID"})
+		apiresponse.Error(c, apiresponse.CodeInvalidOccurrenceID)
 		return
 	}
 	var req dto.CompleteTaskRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(400, gin.H{"error": "invalid completion payload"})
+		apiresponse.Error(c, apiresponse.CodeInvalidCompletion)
 		return
 	}
 	occurrence, err := h.service.Complete(c.Request.Context(), roomID, taskID, occurrenceID, userID, req)
@@ -154,7 +155,7 @@ func (h *TaskHandler) Complete(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	c.JSON(200, occurrence)
+	apiresponse.Success(c, 200, occurrence)
 }
 
 func (h *TaskHandler) Status(c *gin.Context) {
@@ -166,14 +167,14 @@ func (h *TaskHandler) Status(c *gin.Context) {
 		Status string `json:"status"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil || (req.Status != "active" && req.Status != "paused" && req.Status != "archived") {
-		c.JSON(400, gin.H{"error": "status must be active, paused, or archived"})
+		apiresponse.Error(c, apiresponse.CodeInvalidTaskStatus)
 		return
 	}
 	if err := h.service.Repository.UpdateStatus(c.Request.Context(), roomID, taskID, userID, req.Status, time.Now()); err != nil {
 		taskError(c, err)
 		return
 	}
-	c.Status(http.StatusNoContent)
+	apiresponse.Message(c, "OK")
 }
 
 func (h *TaskHandler) Members(c *gin.Context) {
@@ -185,12 +186,12 @@ func (h *TaskHandler) Members(c *gin.Context) {
 		MemberIDs []uuid.UUID `json:"memberIds"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(400, gin.H{"error": "invalid members payload"})
+		apiresponse.Error(c, apiresponse.CodeInvalidRoster)
 		return
 	}
 	if err := h.service.ReplaceMembers(c.Request.Context(), roomID, taskID, userID, req.MemberIDs); err != nil {
 		taskError(c, err)
 		return
 	}
-	c.Status(http.StatusNoContent)
+	apiresponse.Message(c, "OK")
 }

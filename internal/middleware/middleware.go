@@ -1,7 +1,8 @@
 package middleware
 
 import (
-	"net/http"
+	"errors"
+	"room-mate-api/internal/apiresponse"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -20,9 +21,7 @@ func AuthMiddleware(jwtSecret string) gin.HandlerFunc {
 		if len(parts) != 2 ||
 			!strings.EqualFold(parts[0], "Bearer") ||
 			strings.TrimSpace(parts[1]) == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"error": "missing or invalid authorization header",
-			})
+			apiresponse.Error(c, apiresponse.CodeMissingAuthorization)
 			return
 		}
 
@@ -45,27 +44,25 @@ func AuthMiddleware(jwtSecret string) gin.HandlerFunc {
 			}),
 		)
 
+		if errors.Is(err, jwt.ErrTokenExpired) && !errors.Is(err, jwt.ErrTokenSignatureInvalid) {
+			apiresponse.Error(c, apiresponse.CodeSessionExpired)
+			return
+		}
 		if err != nil || token == nil || !token.Valid {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"error": "invalid or expired token",
-			})
+			apiresponse.Error(c, apiresponse.CodeInvalidToken)
 			return
 		}
 
 		// 3. Require the claims used by our API.
 		if claims.Subject == "" || claims.ExpiresAt == nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"error": "invalid token claims",
-			})
+			apiresponse.Error(c, apiresponse.CodeInvalidClaims)
 			return
 		}
 
 		// 4. Validate that the subject is a user UUID.
 		userID, err := uuid.Parse(claims.Subject)
 		if err != nil {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{
-				"error": "invalid user identity",
-			})
+			apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
 			return
 		}
 

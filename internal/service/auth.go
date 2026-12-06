@@ -13,6 +13,8 @@ import (
 	"gorm.io/gorm"
 )
 
+var ErrEmailUnverified = errors.New("a verified email is required")
+
 type AuthService struct {
 	googleAuth *GoogleAuthService
 	appleAuth  *AppleAuthService
@@ -37,7 +39,7 @@ func (s *AuthService) LoginWithGoogle(ctx context.Context, rawToken string) (*mo
 		return nil, "", err
 	}
 	if googleUser.Email == "" || !googleUser.EmailVerified {
-		return nil, "", errors.New("Google account must have a verified email")
+		return nil, "", ErrEmailUnverified
 	}
 	identityUser, err := s.authRepo.FindByProvider("google", googleUser.ProviderUserID)
 	var user *model.User
@@ -101,7 +103,7 @@ func (s *AuthService) LoginWithApple(ctx context.Context, rawToken string) (*mod
 		return nil, "", err
 	}
 	if appleUserInfo.Email == "" || !appleUserInfo.EmailVerified {
-		return nil, "", errors.New("Apple account must have a verified email")
+		return nil, "", ErrEmailUnverified
 	}
 	// check already register or not
 	existingUser, err := s.authRepo.FindByProvider("apple", appleUserInfo.ProviderUserID)

@@ -78,6 +78,19 @@ func TestTaskHTTPPostgres(t *testing.T) {
 		router.ServeHTTP(response, req)
 		return response
 	}
+	decodeData := func(response *httptest.ResponseRecorder, dest any) {
+		t.Helper()
+		var envelope struct {
+			Code    *int            `json:"code"`
+			Data    json.RawMessage `json:"data"`
+			Message string          `json:"message"`
+		}
+		must(json.Unmarshal(response.Body.Bytes(), &envelope))
+		if envelope.Code == nil || *envelope.Code != 0 || envelope.Message == "" {
+			t.Fatalf("unexpected response: %s", response.Body.String())
+		}
+		must(json.Unmarshal(envelope.Data, dest))
+	}
 	base := "/rooms/" + roomID.String() + "/tasks"
 	if response := request("POST", base, map[string]any{}, false); response.Code != 401 {
 		t.Fatalf("unauthenticated: %d", response.Code)
@@ -87,7 +100,7 @@ func TestTaskHTTPPostgres(t *testing.T) {
 		t.Fatalf("create: %d %s", response.Code, response.Body.String())
 	}
 	var task model.Task
-	must(json.Unmarshal(response.Body.Bytes(), &task))
+	decodeData(response, &task)
 	path := base + "/" + task.ID.String() + "/occurrences"
 	response = request("GET", path, nil, true)
 	if response.Code != 200 {
@@ -96,7 +109,7 @@ func TestTaskHTTPPostgres(t *testing.T) {
 	var result struct {
 		Occurrences []model.TaskOccurrence `json:"occurrences"`
 	}
-	must(json.Unmarshal(response.Body.Bytes(), &result))
+	decodeData(response, &result)
 	if len(result.Occurrences) != 1 {
 		t.Fatal("missing first occurrence")
 	}
@@ -105,7 +118,7 @@ func TestTaskHTTPPostgres(t *testing.T) {
 		t.Fatalf("complete: %d %s", response.Code, response.Body.String())
 	}
 	var occurrence model.TaskOccurrence
-	must(json.Unmarshal(response.Body.Bytes(), &occurrence))
+	decodeData(response, &occurrence)
 	if occurrence.Status != "completed" || occurrence.CompletedByMemberID == nil || *occurrence.CompletedByMemberID != memberID {
 		t.Fatal("invalid completion response")
 	}

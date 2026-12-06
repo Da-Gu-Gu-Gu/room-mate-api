@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
+	"room-mate-api/internal/apiresponse"
 	"room-mate-api/internal/dto"
 	"room-mate-api/internal/service"
 
@@ -24,9 +26,7 @@ func (h *AuthHandler) GoogleLogin(c *gin.Context) {
 	var req dto.SocialLoginRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "invalid request body",
-		})
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 
@@ -35,13 +35,15 @@ func (h *AuthHandler) GoogleLogin(c *gin.Context) {
 		req.IdToken,
 	)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		if errors.Is(err, service.ErrEmailUnverified) {
+			apiresponse.Error(c, apiresponse.CodeEmailUnverified)
+		} else {
+			apiresponse.Error(c, apiresponse.CodeSignInFailed)
+		}
 		return
 	}
 
-	c.JSON(http.StatusOK, dto.AuthResponse{
+	apiresponse.Success(c, http.StatusOK, dto.AuthResponse{
 		AccessToken: accessToken,
 		TokenType:   "Bearer",
 		User: dto.UserResponse{
@@ -60,19 +62,19 @@ func (h *AuthHandler) LoginWithApple(c *gin.Context) {
 	var rawToken dto.SocialLoginRequest
 	err := c.ShouldBindJSON(&rawToken)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "invalid request body",
-		})
+		apiresponse.Error(c, apiresponse.CodeInvalidRequest)
 		return
 	}
 	user, accessToken, err := h.authService.LoginWithApple(ctx, rawToken.IdToken)
 	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{
-			"error": err.Error(),
-		})
+		if errors.Is(err, service.ErrEmailUnverified) {
+			apiresponse.Error(c, apiresponse.CodeEmailUnverified)
+		} else {
+			apiresponse.Error(c, apiresponse.CodeSignInFailed)
+		}
 		return
 	}
-	c.JSON(http.StatusOK, dto.AuthResponse{
+	apiresponse.Success(c, http.StatusOK, dto.AuthResponse{
 		AccessToken: accessToken,
 		TokenType:   "Bearer",
 		User: dto.UserResponse{
