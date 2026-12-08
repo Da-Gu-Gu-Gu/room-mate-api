@@ -3,8 +3,9 @@ package router
 import (
 	"context"
 	"log"
+	"net/http"
 
-	"room-mate-api/internal/apidocs"
+	_ "room-mate-api/docs"
 	"room-mate-api/internal/apiresponse"
 
 	"room-mate-api/internal/config"
@@ -15,6 +16,8 @@ import (
 	"room-mate-api/internal/storage"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"gorm.io/gorm"
 )
 
@@ -32,7 +35,7 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		apiresponse.Error(c, apiresponse.CodeMethodNotAllowed)
 	})
 
-	apidocs.Register(router)
+	registerSwagger(router)
 
 	themeRepository := repository.NewThemeRepository(db)
 	themeService := service.NewThemeService(themeRepository)
@@ -182,4 +185,16 @@ func registerRoutes(router *gin.Engine, db *gorm.DB, jwtSecret string, h routeHa
 
 func SampleRouteHandler(c *gin.Context) {
 	apiresponse.Error(c, apiresponse.CodeNotImplemented)
+}
+
+func registerSwagger(router *gin.Engine) {
+	router.GET("/docs", func(c *gin.Context) { c.Redirect(http.StatusTemporaryRedirect, "/docs/index.html") })
+	ui := ginSwagger.WrapHandler(swaggerFiles.Handler)
+	router.GET("/docs/*any", func(c *gin.Context) {
+		if c.Param("any") == "/" {
+			c.Redirect(http.StatusTemporaryRedirect, "/docs/index.html")
+			return
+		}
+		ui(c)
+	})
 }

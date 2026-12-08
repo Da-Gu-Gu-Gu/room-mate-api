@@ -1,23 +1,33 @@
 package router
 
 import (
-	"os"
+	"encoding/json"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/goccy/go-yaml"
 )
 
 func TestOpenAPIRoutes(t *testing.T) {
-	spec, err := os.ReadFile("../apidocs/swagger.yaml")
-	if err != nil {
-		t.Fatal(err)
+	r := gin.New()
+	registerSwagger(r)
+	for path, status := range map[string]int{"/docs/": 307, "/docs/index.html": 200, "/docs/swagger-ui.css": 200} {
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != status {
+			t.Fatalf("%s returned %d", path, w.Code)
+		}
+	}
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", "/docs/doc.json", nil))
+	if w.Code != 200 {
+		t.Fatalf("Swagger document returned %d", w.Code)
 	}
 	var document struct {
-		Paths map[string]map[string]any `yaml:"paths"`
+		Paths map[string]map[string]any `json:"paths"`
 	}
-	if err := yaml.Unmarshal(spec, &document); err != nil {
+	if err := json.Unmarshal(w.Body.Bytes(), &document); err != nil {
 		t.Fatal(err)
 	}
 
