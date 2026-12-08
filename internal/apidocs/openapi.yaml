@@ -1,0 +1,2262 @@
+openapi: 3.0.3
+info:
+  title: Room Mate API
+  version: '1.0'
+  description: Sign in with a provider ID token, then select Authorize and paste data.AccessToken. Success uses
+    code 0. Application errors return null data.
+servers:
+- url: /
+security:
+- BearerAuth: []
+tags:
+- name: Application error codes
+  description: |2
+
+
+    | Code | HTTP | Message |
+    |---|---|---|
+    | 1001 | 401 | Session expired |
+    | 1002 | 401 | Missing or invalid authorization header |
+    | 1003 | 401 | Invalid token |
+    | 1004 | 401 | Invalid token claims |
+    | 1005 | 401 | Invalid authenticated user |
+    | 1006 | 401 | Sign-in failed |
+    | 1007 | 401 | A verified email is required |
+    | 1010 | 400 | Invalid request |
+    | 1011 | 404 | Route not found |
+    | 1012 | 405 | Method not allowed |
+    | 1013 | 501 | Not implemented |
+    | 1019 | 503 | Database unavailable |
+    | 1014 | 500 | Internal Server Error |
+    | 1015 | 400 | Invalid user ID |
+    | 1016 | 403 | You can only access your own profile |
+    | 1017 | 403 | Access forbidden |
+    | 1018 | 404 | Resource not found |
+    | 1020 | 400 | Invalid theme ID |
+    | 1021 | 400 | Theme ID is required |
+    | 1022 | 404 | Theme not found |
+    | 1030 | 400 | Invalid room ID |
+    | 1031 | 403 | You do not have permission to access this room |
+    | 1032 | 404 | Room not found |
+    | 1033 | 400 | Invalid invitee ID |
+    | 1034 | 400 | Invalid invitation ID |
+    | 1035 | 400 | Invalid new owner ID |
+    | 1036 | 404 | Invitation not found |
+    | 1041 | 409 | You already belong to an active room |
+    | 1042 | 409 | A pending invitation already exists |
+    | 1043 | 409 | Invitation is no longer pending |
+    | 1044 | 409 | Transfer ownership before leaving |
+    | 1045 | 409 | Cannot transfer ownership to yourself |
+    | 1046 | 409 | The new owner must be an active room member |
+    | 1047 | 400 | User is not an active member of this room |
+    | 1050 | 400 | Image file is required |
+    | 1051 | 413 | Image must be 5 MB or smaller |
+    | 1052 | 400 | Unable to read image |
+    | 1053 | 400 | Only JPEG, PNG, and WebP images are allowed |
+    | 1054 | 503 | Image storage is unavailable |
+    | 1055 | 500 | Unable to upload image |
+    | 1060 | 400 | Invalid bill ID |
+    | 1061 | 404 | Room bill not found |
+    | 1062 | 400 | Invalid receipt image URL |
+    | 1063 | 403 | An active room membership is required for bill shares |
+    | 1064 | 400 | Assigned shares must add up to the bill total |
+    | 1065 | 400 | Invalid bill shares |
+    | 1066 | 409 | Shares have already been assigned |
+    | 1084 | 400 | Invalid payment ID |
+    | 1085 | 404 | Payment not found |
+    | 1086 | 403 | Only the bill creator can review payments |
+    | 1087 | 400 | Payment amount exceeds the available balance or is not positive |
+    | 1088 | 409 | This payment has already been reviewed. |
+    | 1100 | 400 | Invalid task ID |
+    | 1101 | 400 | Limit must be between 1 and 100 |
+    | 1102 | 400 | Offset must be nonnegative |
+    | 1103 | 400 | Invalid task request |
+    | 1104 | 403 | Task access forbidden |
+    | 1105 | 404 | Task or occurrence not found |
+    | 1106 | 409 | The task or occurrence no longer permits this action |
+    | 1107 | 400 | Invalid occurrence ID |
+    | 1108 | 400 | Invalid completion payload |
+    | 1109 | 400 | Status must be active, paused, or archived |
+    | 1110 | 400 | Invalid members payload |
+paths:
+  /hello:
+    get:
+      tags:
+      - System
+      operationId: Hello
+      summary: Hello
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+      security: []
+  /health/live:
+    get:
+      tags:
+      - System
+      operationId: HealthLive
+      summary: Health Live
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+      security: []
+  /health/ready:
+    get:
+      tags:
+      - System
+      operationId: HealthReady
+      summary: Health Ready
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      security: []
+  /api/v1/auth/google:
+    post:
+      tags:
+      - Sign-in
+      operationId: GoogleLogin
+      summary: Google Login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessAuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialLoginRequest'
+  /api/v1/auth/apple:
+    post:
+      tags:
+      - Sign-in
+      operationId: AppleLogin
+      summary: Apple Login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessAuthResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SocialLoginRequest'
+  /api/v1/me:
+    get:
+      tags:
+      - Account
+      operationId: CurrentAccount
+      summary: Current Account
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+  /api/v1/users:
+    put:
+      tags:
+      - Account
+      operationId: UpdateProfile
+      summary: Update Profile
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+    delete:
+      tags:
+      - Account
+      operationId: DeleteAccount
+      summary: Delete Account
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+  /api/v1/users/{id}:
+    get:
+      tags:
+      - Account
+      operationId: GetOwnProfile
+      summary: Get Own Profile
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/users/theme:
+    post:
+      tags:
+      - Themes
+      operationId: SelectTheme
+      summary: Select Theme
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessUserTheme'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserThemeRequest'
+    get:
+      tags:
+      - Themes
+      operationId: CurrentTheme
+      summary: Current Theme
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessUserTheme'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+  /api/v1/themes:
+    get:
+      tags:
+      - Themes
+      operationId: ListThemes
+      summary: List Themes
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessListTheme'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+  /api/v1/uploads/images:
+    post:
+      tags:
+      - Uploads
+      operationId: UploadImage
+      summary: Upload Image
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessUploaded'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Image'
+      description: Send JPEG, PNG or WebP in the image field (up to 5 MiB).
+  /api/v1/rooms:
+    post:
+      tags:
+      - Rooms
+      operationId: CreateRoom
+      summary: Create Room
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoom'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomRequest'
+  /api/v1/rooms/{id}:
+    put:
+      tags:
+      - Rooms
+      operationId: UpdateRoom
+      summary: Update Room
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoom'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateRoomRequest'
+    get:
+      tags:
+      - Rooms
+      operationId: GetRoom
+      summary: Get Room
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoom'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags:
+      - Rooms
+      operationId: DeleteRoom
+      summary: Delete Room
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/rooms/{id}/members:
+    get:
+      tags:
+      - Rooms
+      operationId: ListMembers
+      summary: List Members
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessListRoomMember'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/rooms/{id}/invitations:
+    post:
+      tags:
+      - Invitations
+      operationId: InviteMember
+      summary: Invite Member
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessInvitation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invite'
+  /api/v1/rooms/{id}/transfer-ownership:
+    post:
+      tags:
+      - Rooms
+      operationId: TransferOwnership
+      summary: Transfer Ownership
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transfer'
+  /api/v1/rooms/{id}/leave:
+    post:
+      tags:
+      - Rooms
+      operationId: LeaveRoom
+      summary: Leave Room
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/invitations:
+    get:
+      tags:
+      - Invitations
+      operationId: ListInvitations
+      summary: List Invitations
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessListInvitation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+  /api/v1/invitations/{invitationId}/accept:
+    post:
+      tags:
+      - Invitations
+      operationId: AcceptInvitation
+      summary: Accept Invitation
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/invitations/{invitationId}/decline:
+    post:
+      tags:
+      - Invitations
+      operationId: DeclineInvitation
+      summary: Decline Invitation
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/bill-categories:
+    get:
+      tags:
+      - Bills
+      operationId: ListBillCategories
+      summary: List Bill Categories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessListBillCategory'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+  /api/v1/rooms/{id}/bills:
+    post:
+      tags:
+      - Bills
+      operationId: CreateBill
+      summary: Create Bill
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoomBill'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomBillRequest'
+    get:
+      tags:
+      - Bills
+      operationId: ListBills
+      summary: List Bills
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessListRoomBill'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/rooms/{id}/bills/{billId}:
+    get:
+      tags:
+      - Bills
+      operationId: GetBill
+      summary: Get Bill
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoomBill'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: billId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/rooms/{id}/bills/{billId}/shares:
+    post:
+      tags:
+      - Bills
+      operationId: AssignShares
+      summary: Assign Shares
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Successmembers_RoomBillShare'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: billId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoomBillSharesRequest'
+      description: Assign once per bill. Use active user IDs and positive amounts whose sum equals the bill total.
+    get:
+      tags:
+      - Bills
+      operationId: ListShares
+      summary: List Shares
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Successmembers_RoomBillShare'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: billId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/rooms/{id}/bills/{billId}/payments:
+    post:
+      tags:
+      - Bills
+      operationId: SubmitPayment
+      summary: Submit Payment
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoomBillPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: billId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRoomBillPaymentRequest'
+  /api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/approve:
+    post:
+      tags:
+      - Bills
+      operationId: ApprovePayment
+      summary: Approve Payment
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoomBillPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Reviewed'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: billId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      description: The bill creator reviews a pending payment.
+  /api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/reject:
+    post:
+      tags:
+      - Bills
+      operationId: RejectPayment
+      summary: Reject Payment
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessRoomBillPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Reviewed'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: billId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      description: The bill creator reviews a pending payment.
+  /api/v1/rooms/{id}/tasks:
+    post:
+      tags:
+      - Tasks
+      operationId: CreateTask
+      summary: Create Task
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      description: Use exactly one member for one_time and omit frequency and repeatUntil. Recurring tasks require
+        a frequency. Monthly deadlines use the original local day, clamped to the last day of short months.
+    get:
+      tags:
+      - Tasks
+      operationId: ListTasks
+      summary: List Tasks
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Successtasks_Task'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 50
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+  /api/v1/rooms/{id}/tasks/{taskId}:
+    get:
+      tags:
+      - Tasks
+      operationId: GetTask
+      summary: Get Task
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessTask'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /api/v1/rooms/{id}/tasks/{taskId}/occurrences:
+    get:
+      tags:
+      - Tasks
+      operationId: ListOccurrences
+      summary: List Occurrences
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Successoccurrences_TaskOccurrence'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 50
+          maximum: 100
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+  /api/v1/rooms/{id}/tasks/{taskId}/occurrences/{occurrenceId}/complete:
+    post:
+      tags:
+      - Tasks
+      operationId: CompleteTurn
+      summary: Complete Turn
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessTaskOccurrence'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: occurrenceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteTaskRequest'
+      description: An active roommate can complete or cover a pending turn. Send {} when omitting proof.
+  /api/v1/rooms/{id}/tasks/{taskId}/status:
+    patch:
+      tags:
+      - Tasks
+      operationId: SetTaskStatus
+      summary: Set Task Status
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetStatus'
+  /api/v1/rooms/{id}/tasks/{taskId}/members:
+    put:
+      tags:
+      - Tasks
+      operationId: ReplaceRoster
+      summary: Replace Roster
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        default:
+          $ref: '#/components/responses/Failure'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Roster'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Failure:
+      description: See the application error catalog for codes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Failure'
+          example:
+            code: 1014
+            data: null
+            message: Internal Server Error
+    Unauthorized:
+      description: See the application error catalog for codes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Failure'
+          example:
+            code: 1002
+            data: null
+            message: Missing or invalid authorization header
+    Reviewed:
+      description: See the application error catalog for codes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Failure'
+          example:
+            code: 1088
+            data: null
+            message: This payment has already been reviewed.
+    Unavailable:
+      description: See the application error catalog for codes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Failure'
+          example:
+            code: 1019
+            data: null
+            message: Database unavailable
+    TooLarge:
+      description: See the application error catalog for codes.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Failure'
+          example:
+            code: 1051
+            data: null
+            message: Image must be 5 MB or smaller
+  schemas:
+    RoomBillRequest:
+      type: object
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        total:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        receiptImageUrl:
+          type: string
+          nullable: true
+      required:
+      - categoryId
+      - name
+      - total
+    CreateRoomBillSharesRequest:
+      type: object
+      properties:
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomBillShareItem'
+      required:
+      - members
+    RoomBillShareItem:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+      required:
+      - userId
+      - amount
+    CreateRoomBillPaymentRequest:
+      type: object
+      properties:
+        billShareId:
+          type: string
+          format: uuid
+        note:
+          type: string
+          nullable: true
+        proofUrl:
+          type: string
+        amount:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+      required:
+      - billShareId
+      - proofUrl
+      - amount
+    SocialLoginRequest:
+      type: object
+      properties:
+        idToken:
+          type: string
+      required:
+      - idToken
+    AuthResponse:
+      type: object
+      properties:
+        AccessToken:
+          type: string
+        TokenType:
+          type: string
+        User:
+          $ref: '#/components/schemas/UserResponse'
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        profileUrl:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    UserUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        profileUrl:
+          type: string
+          nullable: true
+    MeResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/UserResponse'
+        room:
+          allOf:
+          - $ref: '#/components/schemas/RoomResponse'
+          nullable: true
+        theme:
+          allOf:
+          - $ref: '#/components/schemas/ThemeResponse'
+          nullable: true
+    CreateTaskRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        scheduleType:
+          type: string
+          enum:
+          - one_time
+          - recurring
+        firstDueAt:
+          type: string
+          format: date-time
+          description: Must be in the future.
+        repeatUntil:
+          type: string
+          format: date-time
+          nullable: true
+        frequency:
+          type: string
+          nullable: true
+          enum:
+          - daily
+          - weekly
+          - monthly
+          - null
+        timezone:
+          type: string
+          example: Asia/Bangkok
+        gracePeriodMinutes:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 10080
+          default: 1440
+        memberIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+          description: Room membership IDs, in rotation order.
+      required:
+      - name
+      - scheduleType
+      - firstDueAt
+      - timezone
+      - memberIds
+    CompleteTaskRequest:
+      type: object
+      properties:
+        proofUrl:
+          type: string
+          nullable: true
+    ThemeResponse:
+      type: object
+      properties:
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        backgroundColor:
+          type: string
+        backgroundImage:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    UserThemeRequest:
+      type: object
+      properties:
+        themeId:
+          type: string
+          format: uuid
+      required:
+      - themeId
+    RoomRequest:
+      type: object
+      properties:
+        roomName:
+          type: string
+        roomNumber:
+          type: string
+      required:
+      - roomName
+      - roomNumber
+    RoomResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomNumber:
+          type: string
+        roomName:
+          type: string
+        roomCode:
+          type: string
+        roomMember:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomMemberResponse'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    UpdateRoomRequest:
+      type: object
+      properties:
+        roomName:
+          type: string
+          nullable: true
+        roomNumber:
+          type: string
+          nullable: true
+    RoomMemberResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        profileUrl:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        joinedAt:
+          type: string
+          format: date-time
+        leaveAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RoomBill:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomId:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        total:
+          type: number
+        status:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: string
+          format: uuid
+        receiptImageUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        room:
+          $ref: '#/components/schemas/Room'
+        billCategory:
+          $ref: '#/components/schemas/BillCategory'
+        creator:
+          $ref: '#/components/schemas/User'
+    RoomBillPayment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        billShareId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        note:
+          type: string
+          nullable: true
+        proofUrl:
+          type: string
+        amount:
+          type: number
+        reviewedBy:
+          type: string
+          format: uuid
+          nullable: true
+        reviewedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        billShare:
+          $ref: '#/components/schemas/RoomBillShare'
+        user:
+          $ref: '#/components/schemas/User'
+        reviewer:
+          allOf:
+          - $ref: '#/components/schemas/User'
+          nullable: true
+    RoomMember:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - owner
+          - member
+        joinedAt:
+          type: string
+          format: date-time
+          nullable: true
+        leaveAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/User'
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        profileUrl:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomId:
+          type: string
+          format: uuid
+        inviterId:
+          type: string
+          format: uuid
+        inviteeId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - pending
+          - accepted
+          - rejected
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        room:
+          $ref: '#/components/schemas/Room'
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        scheduleType:
+          type: string
+        createdBy:
+          type: string
+          format: uuid
+        firstDueAt:
+          type: string
+          format: date-time
+        repeatUntil:
+          type: string
+          format: date-time
+          nullable: true
+        frequency:
+          type: string
+          nullable: true
+        timezone:
+          type: string
+        gracePeriodMinutes:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskMember'
+    TaskMember:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        memberId:
+          type: string
+          format: uuid
+        orderNo:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TaskOccurrence:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        dueAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        assignedMemberId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        completedByMemberId:
+          type: string
+          format: uuid
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        proofUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    UserTheme:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        themeId:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/User'
+        theme:
+          $ref: '#/components/schemas/Theme'
+    Theme:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        backgroundColor:
+          type: string
+        backgroundImgUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RoomBillShare:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        billId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+        shareAmount:
+          type: number
+        approvedAmount:
+          type: number
+        pendingAmount:
+          type: number
+        remainingAmount:
+          type: number
+        paymentStatus:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/User'
+    Room:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        roomName:
+          type: string
+        roomCode:
+          type: string
+        roomNumber:
+          type: string
+        createdBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BillCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        imageUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Invite:
+      type: object
+      properties:
+        inviteeId:
+          type: string
+          format: uuid
+      required:
+      - inviteeId
+    Transfer:
+      type: object
+      properties:
+        newOwnerId:
+          type: string
+          format: uuid
+      required:
+      - newOwnerId
+    Roster:
+      type: object
+      properties:
+        memberIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - memberIds
+    SetStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - active
+          - paused
+          - archived
+      required:
+      - status
+    Image:
+      type: object
+      properties:
+        image:
+          type: string
+          format: binary
+      required:
+      - image
+    Uploaded:
+      type: object
+      properties:
+        imageUrl:
+          type: string
+          format: uri
+      required:
+      - imageUrl
+    SuccessMessage:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: object
+          nullable: true
+          enum:
+          - null
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessAuthResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/AuthResponse'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessMeResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/MeResponse'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessUser:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/User'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessUserTheme:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/UserTheme'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessListTheme:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Theme'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessUploaded:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/Uploaded'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessRoom:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/Room'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessListRoomMember:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomMember'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessInvitation:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/Invitation'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessListInvitation:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitation'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessListBillCategory:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BillCategory'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessRoomBill:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/RoomBill'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessListRoomBill:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomBill'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    Successmembers_RoomBillShare:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: object
+          properties:
+            members:
+              type: array
+              items:
+                $ref: '#/components/schemas/RoomBillShare'
+          required:
+          - members
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessRoomBillPayment:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/RoomBillPayment'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessTask:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/Task'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    Successtasks_Task:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: object
+          properties:
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+          required:
+          - tasks
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    Successoccurrences_TaskOccurrence:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          type: object
+          properties:
+            occurrences:
+              type: array
+              items:
+                $ref: '#/components/schemas/TaskOccurrence'
+          required:
+          - occurrences
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    SuccessTaskOccurrence:
+      type: object
+      properties:
+        code:
+          type: integer
+          enum:
+          - 0
+        data:
+          $ref: '#/components/schemas/TaskOccurrence'
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
+    Failure:
+      type: object
+      properties:
+        code:
+          type: integer
+          minimum: 1
+        data:
+          type: object
+          nullable: true
+          enum:
+          - null
+        message:
+          type: string
+      required:
+      - code
+      - data
+      - message
