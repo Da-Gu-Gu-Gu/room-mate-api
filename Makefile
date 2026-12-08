@@ -8,16 +8,16 @@ dev:
 	go run ./cmd/server  
 
 migrate-up:
-	migrate -path ./migrations -database "postgresql://user:password@localhost:5432/roommate?sslmode=disable" up
+	go run ./cmd/migrate up
 
 migrate-down:
-	migrate -path ./migrations -database "postgresql://user:password@localhost:5432/roommate?sslmode=disable" down
+	go run ./cmd/migrate down
 
 up:
-	docker-compose -f docker/compose.yml up -d 
+	docker compose -f docker/compose.yml up -d
 
 down:
-	docker-compose -f docker/compose.yml down
+	docker compose -f docker/compose.yml down
 
 tidy:
 	go mod tidy

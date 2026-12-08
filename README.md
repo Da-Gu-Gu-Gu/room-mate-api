@@ -77,12 +77,12 @@ Main source directories:
 
 - Go 1.26 or a compatible newer toolchain
 - Docker Compose and Docker, or a local PostgreSQL server
-- golang-migrate CLI
+- Go toolchain for the bundled migration runner
 - AWS credentials and an S3 bucket if testing image upload functionality
 
 ### 1. Configure environment
 
-Create a .env file in the repository root. See [Configuration](#configuration) for all environment keys read by the application.
+For local development, create a .env file in the repository root. See [Configuration](#configuration) for all environment keys read by the application.
 
 ### 2. Start PostgreSQL
 
@@ -99,7 +99,7 @@ The Docker Compose file starts PostgreSQL 18 with these local development defaul
 | Password | password |
 | Port | 5432 |
 
-The database connection currently uses localhost as its host and reads the database name, user, password, and port from environment variables.
+For this local Compose database, set `DATABASE_URL=postgresql://user:password@localhost:5432/roommate?sslmode=disable`.
 
 ### 3. Apply migrations
 
@@ -114,15 +114,16 @@ go mod download
 make run
 ~~~
 
-The server listens on the port configured by SERVER_PORT. API routes are grouped under /api/v1, except for the /hello smoke-test endpoint.
+The server listens on PORT, falling back to SERVER_PORT and then 8080. API routes are grouped under /api/v1, except for the /hello smoke-test endpoint.
 
 ## Configuration
 
-The configuration loader reads the following variables from .env:
+Process environment variables take priority over an optional local .env file.
 
 | Variable | Purpose |
 | --- | --- |
-| SERVER_PORT | HTTP server port |
+| PORT / SERVER_PORT | HTTP port / local fallback |
+| DATABASE_URL | PostgreSQL connection URL used by the API and migrations |
 | SERVER_ENV | Environment label (currently loaded into config) |
 | DATABASE_NAME | PostgreSQL database name |
 | DATABASE_USER | PostgreSQL username |
@@ -134,11 +135,18 @@ The configuration loader reads the following variables from .env:
 | AWS_REGION | AWS region used for S3 |
 | AWS_S3_BUCKET | S3 bucket used for image uploads |
 
-The application currently calls godotenv.Load(), so a readable .env file is expected when starting the server. The PostgreSQL host is hard-coded as localhost in the database connection code; it is not currently configurable through an environment variable.
+Existing local setups using DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD and DATABASE_PORT continue to work. Set DATABASE_URL explicitly for stag and prod.
 
 When AWS_REGION and AWS_S3_BUCKET are both configured, the router initializes S3 storage. Without them, the API can start, but image upload and receipt URL validation operations that require storage will not work.
 
 AWS credentials are loaded through the AWS SDK's default credential chain. For local development, use an AWS CLI profile or the standard AWS credential environment variables. In deployed environments, prefer an IAM role.
+
+## Deploying dev, stag and prod
+
+- **dev** runs on your Mac. Set SERVER_ENV=dev, DATABASE_URL, JWT_SECRET and GOOGLE_CLIENT_ID in .env. Run `make up`, `make migrate-up`, then `make run`.
+- **stag** uses its own always-on Render Docker web service, PostgreSQL database, JWT secret and S3 bucket. Connect main, enable deploy after CI checks pass, set SERVER_ENV=stag and DATABASE_URL to the staging connection URL. Set the OAuth and upload variables below for this installation. Configure the pre-deploy command as `db-migrate up` and the health check as `/health/ready`. The image starts the API and scheduler by default.
+- **prod** uses a separate service, database, credentials and bucket. Set SERVER_ENV=prod. Disable automatic deploy and promote the commit tested on staging. Use the same pre-deploy and readiness settings. Back up the database and verify restore before the first production rollout. For app rollback, deploy the previous schema-compatible release.
+- **Verify** GET /health/live returns 200 while the process serves requests. GET /health/ready returns 200 when PostgreSQL responds or 503 with application code 1019 when unavailable. Point each Expo build's EXPO_PUBLIC_API_URL at its environment's URL including /api/v1. Test sign-in, an upload and scheduler activity on staging before promotion.
 
 ## Database and migrations
 
@@ -189,6 +197,7 @@ Application error numbers are stable across endpoints. Use HTTP status for the r
 | 1015 | 400 | Invalid user ID |
 | 1016 | 403 | You can only access your own profile |
 | 1017 | 403 | Access forbidden |
+| 1019 | 503 | Database unavailable |
 | 1018 | 404 | Resource not found |
 | 1020 | 400 | Invalid theme ID |
 | 1021 | 400 | Theme ID is required |

@@ -15,6 +15,7 @@ const (
 	CodeRouteNotFound           ErrorCode = 1011
 	CodeMethodNotAllowed        ErrorCode = 1012
 	CodeNotImplemented          ErrorCode = 1013
+	CodeDatabaseUnavailable     ErrorCode = 1019
 	CodeInternalFailure         ErrorCode = 1014
 	CodeInvalidUserID           ErrorCode = 1015
 	CodeProfileForbidden        ErrorCode = 1016
@@ -85,6 +86,7 @@ var catalog = map[ErrorCode]errorDefinition{
 	CodeRouteNotFound:           {404, "Route not found"},
 	CodeMethodNotAllowed:        {405, "Method not allowed"},
 	CodeNotImplemented:          {501, "Not implemented"},
+	CodeDatabaseUnavailable:     {503, "Database unavailable"},
 	CodeInternalFailure:         {500, "Internal Server Error"},
 	CodeInvalidUserID:           {400, "Invalid user ID"},
 	CodeProfileForbidden:        {403, "You can only access your own profile"},
