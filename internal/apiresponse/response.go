@@ -32,3 +32,17 @@ func Error(c *gin.Context, code ErrorCode) {
 	}
 	c.AbortWithStatusJSON(def.status, Envelope{Code: int(code), Message: def.message})
 }
+
+// SuccessResponse describes the success envelope in Swagger. Each handler specifies its data type.
+type SuccessResponse struct {
+	Code    int    `json:"code" enums:"0" binding:"required"`
+	Data    any    `json:"data" binding:"required" extensions:"x-nullable"`
+	Message string `json:"message" binding:"required"`
+}
+
+// ErrorResponse pairs a stable application code with its message. Data is always null.
+type ErrorResponse struct {
+	Code    int    `json:"code" minimum:"1" example:"1014" binding:"required"`
+	Data    any    `json:"data" binding:"required" extensions:"x-nullable"`
+	Message string `json:"message" example:"Internal Server Error" binding:"required"`
+}

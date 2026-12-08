@@ -11,22 +11,22 @@ import (
 type UserRequest struct {
 	Name       string  `json:"name" binding:"required"`
 	Email      string  `json:"email" binding:"required,email"`
-	ProfileUrl *string `json:"profileUrl"`
+	ProfileUrl *string `json:"profileUrl" extensions:"x-nullable"`
 }
 
 type UserResponse struct {
-	ID         uuid.UUID `json:"id,omitempty"`
+	ID         uuid.UUID `json:"id,omitempty" format:"uuid"`
 	Name       string    `json:"name"`
 	ProfileUrl string    `json:"profileUrl,omitempty"`
 	Email      string    `json:"email"`
-	CreatedAt  time.Time `json:"createdAt,omitempty"`
-	UpdatedAt  time.Time `json:"updatedAt,omitempty"`
+	CreatedAt  time.Time `json:"createdAt,omitempty" format:"date-time"`
+	UpdatedAt  time.Time `json:"updatedAt,omitempty" format:"date-time"`
 }
 
 type UserUpdateRequest struct {
-	Name       *string `json:"name"`
-	Email      *string `json:"email" binding:"omitempty,email"`
-	ProfileUrl *string `json:"profileUrl"`
+	Name       *string `json:"name" extensions:"x-nullable"`
+	Email      *string `json:"email" binding:"omitempty,email" extensions:"x-nullable"`
+	ProfileUrl *string `json:"profileUrl" extensions:"x-nullable"`
 }
 
 type MeResponse struct {

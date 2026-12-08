@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - name: Check generated documentation
+        run: |
+          make docs
+          git diff --exit-code -- internal/apidocs/openapi.yaml
       - run: docker build -t room-mate-api:test .
       - run: docker run --rm --network host -e DATABASE_URL room-mate-api:test db-migrate up
       - run: go test -race ./...

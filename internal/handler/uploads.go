@@ -24,6 +24,19 @@ func NewUploadHandler(uploadService *service.UploadService) *UploadHandler {
 
 // UploadImage is a generic authenticated image upload endpoint.
 // Multipart form field: image.
+// @Summary Upload Image
+// @ID UploadImage
+// @Tags Uploads
+// @Produce json
+// @Description Send JPEG, PNG or WebP in the image field (up to 5 MiB).
+// @Security BearerAuth
+// @Accept mpfd
+// @Param image formData file true "Image file"
+// @Success 201 {object} apiresponse.SuccessResponse{data=handler.ImageUploadResponse} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure 413 {object} apiresponse.ErrorResponse "Image must be 5 MB or smaller (code 1051)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/uploads/images [post]
 func (h *UploadHandler) UploadImage(c *gin.Context) {
 	if _, ok := currentUserID(c); !ok {
 		apiresponse.Error(c, apiresponse.CodeInvalidIdentity)
@@ -76,5 +89,9 @@ func (h *UploadHandler) UploadImage(c *gin.Context) {
 		return
 	}
 
-	apiresponse.Success(c, http.StatusCreated, gin.H{"imageUrl": imageURL})
+	apiresponse.Success(c, http.StatusCreated, ImageUploadResponse{ImageURL: imageURL})
+}
+
+type ImageUploadResponse struct {
+	ImageURL string `json:"imageUrl" validate:"required"`
 }

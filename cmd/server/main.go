@@ -10,6 +10,13 @@ import (
 	"room-mate-api/internal/service"
 )
 
+// @title Room Mate API
+// @version 1.0
+// @description.markdown
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Enter Bearer followed by a space and the access token.
 func main() {
 	cfg, err := config.LoadEnv()
 	if err != nil {
