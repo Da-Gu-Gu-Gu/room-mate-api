@@ -1,8 +1,9 @@
 package model
 
 import (
-	"github.com/google/uuid"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type Task struct {
@@ -20,8 +21,8 @@ type Task struct {
 	Status             string       `json:"status"`
 	NextDueAt          *time.Time   `json:"-"`
 	LastOrderNo        int          `json:"-"`
-	CreatedAt          time.Time    `json:"createdAt"`
-	UpdatedAt          time.Time    `json:"updatedAt"`
+	CreatedAt          time.Time    `json:"createdAt" gorm:"autoCreateTime"`
+	UpdatedAt          time.Time    `json:"updatedAt" gorm:"autoUpdateTime"`
 	Members            []TaskMember `json:"members" gorm:"foreignKey:TaskID"`
 }
 
@@ -30,8 +31,8 @@ type TaskMember struct {
 	TaskID    uuid.UUID `json:"taskId"`
 	MemberID  uuid.UUID `json:"memberId"`
 	OrderNo   int       `json:"orderNo"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	CreatedAt time.Time `json:"createdAt" gorm:"autoCreateTime"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"autoUpdateTime"`
 }
 
 type TaskOccurrence struct {
@@ -44,6 +45,6 @@ type TaskOccurrence struct {
 	CompletedByMemberID *uuid.UUID `json:"completedByMemberId"`
 	CompletedAt         *time.Time `json:"completedAt"`
 	ProofURL            *string    `json:"proofUrl"`
-	CreatedAt           time.Time  `json:"createdAt"`
-	UpdatedAt           time.Time  `json:"updatedAt"`
+	CreatedAt           time.Time  `json:"createdAt" gorm:"autoCreateTime"`
+	UpdatedAt           time.Time  `json:"updatedAt" gorm:"autoUpdateTime"`
 }

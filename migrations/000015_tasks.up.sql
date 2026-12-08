@@ -1,5 +1,5 @@
 CREATE TABLE tasks (
-    id uuid PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     room_id uuid NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
     name varchar(200) NOT NULL CHECK (length(trim(name)) > 0),
     description text,
@@ -23,7 +23,7 @@ CREATE INDEX tasks_room_id_idx ON tasks(room_id);
 CREATE INDEX tasks_next_due_idx ON tasks(next_due_at) WHERE status = 'active';
 
 CREATE TABLE task_members (
-    id uuid PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     task_id uuid NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
     member_id uuid NOT NULL REFERENCES room_members(id),
     order_no integer NOT NULL CHECK (order_no > 0),
@@ -34,7 +34,7 @@ CREATE TABLE task_members (
 );
 
 CREATE TABLE task_occurrences (
-    id uuid PRIMARY KEY,
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     task_id uuid NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
     due_at timestamptz NOT NULL,
     expires_at timestamptz NOT NULL CHECK (expires_at >= due_at),
