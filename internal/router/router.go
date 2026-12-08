@@ -82,6 +82,9 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	uploadService := service.NewUploadService(imageStorage)
 	uploadHandler := handler.NewUploadHandler(uploadService)
 
+	router.GET("/health/live", func(c *gin.Context) { apiresponse.Message(c, "Alive") })
+	router.GET("/health/ready", handler.Readiness(db))
+
 	api := router.Group("/api/v1")
 	api.POST("/auth/google", authHandler.GoogleLogin)
 	api.POST("/auth/apple", authHandler.LoginWithApple)

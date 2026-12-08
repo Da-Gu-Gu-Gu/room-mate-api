@@ -1,0 +1,27 @@
+name: API checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: roommate
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: roommate
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://roommate:ci-only@localhost:5432/roommate?sslmode=disable
+      TASK_TEST_DATABASE_URL: host=localhost port=5432 user=roommate password=ci-only dbname=roommate sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: docker build -t room-mate-api:test .
+      - run: docker run --rm --network host -e DATABASE_URL room-mate-api:test db-migrate up
+      - run: go test -race ./...
