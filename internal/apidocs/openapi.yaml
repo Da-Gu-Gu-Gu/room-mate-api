@@ -1,1947 +1,2564 @@
 openapi: 3.0.3
 info:
-  title: Room Mate API
-  version: '1.0'
-  description: Sign in with a provider ID token, then select Authorize and paste data.AccessToken. Success uses
-    code 0. Application errors return null data.
-servers:
-- url: /
-security:
-- BearerAuth: []
-tags:
-- name: Application error codes
-  description: |2
+  contact: {}
+  description: >
+    Sign in with a provider ID token. In **Authorize**, enter `Bearer <access
+    token>`. Success uses code 0. Application errors return null data.
+
+
+    ### Application error codes
 
 
     | Code | HTTP | Message |
+
     |---|---|---|
+
     | 1001 | 401 | Session expired |
+
     | 1002 | 401 | Missing or invalid authorization header |
+
     | 1003 | 401 | Invalid token |
+
     | 1004 | 401 | Invalid token claims |
+
     | 1005 | 401 | Invalid authenticated user |
+
     | 1006 | 401 | Sign-in failed |
+
     | 1007 | 401 | A verified email is required |
+
     | 1010 | 400 | Invalid request |
+
     | 1011 | 404 | Route not found |
+
     | 1012 | 405 | Method not allowed |
+
     | 1013 | 501 | Not implemented |
+
     | 1019 | 503 | Database unavailable |
+
     | 1014 | 500 | Internal Server Error |
+
     | 1015 | 400 | Invalid user ID |
+
     | 1016 | 403 | You can only access your own profile |
+
     | 1017 | 403 | Access forbidden |
+
     | 1018 | 404 | Resource not found |
+
     | 1020 | 400 | Invalid theme ID |
+
     | 1021 | 400 | Theme ID is required |
+
     | 1022 | 404 | Theme not found |
+
     | 1030 | 400 | Invalid room ID |
+
     | 1031 | 403 | You do not have permission to access this room |
+
     | 1032 | 404 | Room not found |
+
     | 1033 | 400 | Invalid invitee ID |
+
     | 1034 | 400 | Invalid invitation ID |
+
     | 1035 | 400 | Invalid new owner ID |
+
     | 1036 | 404 | Invitation not found |
+
     | 1041 | 409 | You already belong to an active room |
+
     | 1042 | 409 | A pending invitation already exists |
+
     | 1043 | 409 | Invitation is no longer pending |
+
     | 1044 | 409 | Transfer ownership before leaving |
+
     | 1045 | 409 | Cannot transfer ownership to yourself |
+
     | 1046 | 409 | The new owner must be an active room member |
+
     | 1047 | 400 | User is not an active member of this room |
+
     | 1050 | 400 | Image file is required |
+
     | 1051 | 413 | Image must be 5 MB or smaller |
+
     | 1052 | 400 | Unable to read image |
+
     | 1053 | 400 | Only JPEG, PNG, and WebP images are allowed |
+
     | 1054 | 503 | Image storage is unavailable |
+
     | 1055 | 500 | Unable to upload image |
+
     | 1060 | 400 | Invalid bill ID |
+
     | 1061 | 404 | Room bill not found |
+
     | 1062 | 400 | Invalid receipt image URL |
+
     | 1063 | 403 | An active room membership is required for bill shares |
+
     | 1064 | 400 | Assigned shares must add up to the bill total |
+
     | 1065 | 400 | Invalid bill shares |
+
     | 1066 | 409 | Shares have already been assigned |
+
     | 1084 | 400 | Invalid payment ID |
+
     | 1085 | 404 | Payment not found |
+
     | 1086 | 403 | Only the bill creator can review payments |
+
     | 1087 | 400 | Payment amount exceeds the available balance or is not positive |
+
     | 1088 | 409 | This payment has already been reviewed. |
+
     | 1100 | 400 | Invalid task ID |
+
     | 1101 | 400 | Limit must be between 1 and 100 |
+
     | 1102 | 400 | Offset must be nonnegative |
+
     | 1103 | 400 | Invalid task request |
+
     | 1104 | 403 | Task access forbidden |
+
     | 1105 | 404 | Task or occurrence not found |
+
     | 1106 | 409 | The task or occurrence no longer permits this action |
+
     | 1107 | 400 | Invalid occurrence ID |
+
     | 1108 | 400 | Invalid completion payload |
+
     | 1109 | 400 | Status must be active, paused, or archived |
+
     | 1110 | 400 | Invalid members payload |
+  title: Room Mate API
+  version: "1.0"
 paths:
-  /hello:
-    get:
-      tags:
-      - System
-      operationId: Hello
-      summary: Hello
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-      security: []
-  /health/live:
-    get:
-      tags:
-      - System
-      operationId: HealthLive
-      summary: Health Live
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-      security: []
-  /health/ready:
-    get:
-      tags:
-      - System
-      operationId: HealthReady
-      summary: Health Ready
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '503':
-          $ref: '#/components/responses/Unavailable'
-      security: []
-  /api/v1/auth/google:
-    post:
-      tags:
-      - Sign-in
-      operationId: GoogleLogin
-      summary: Google Login
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessAuthResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SocialLoginRequest'
   /api/v1/auth/apple:
     post:
-      tags:
-      - Sign-in
       operationId: AppleLogin
-      summary: Apple Login
+      requestBody:
+        $ref: "#/components/requestBodies/dto.SocialLoginRequest"
       responses:
-        '200':
+        "200":
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessAuthResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/dto.AuthResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
         default:
-          $ref: '#/components/responses/Failure'
-      security: []
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      summary: Apple Login
+      tags:
+        - Sign-in
+  /api/v1/auth/google:
+    post:
+      operationId: GoogleLogin
       requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SocialLoginRequest'
+        $ref: "#/components/requestBodies/dto.SocialLoginRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/dto.AuthResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      summary: Google Login
+      tags:
+        - Sign-in
+  /api/v1/bill-categories:
+    get:
+      operationId: ListBillCategories
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        items:
+                          $ref: "#/components/schemas/model.BillCategory"
+                        type: array
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Bill Categories
+      tags:
+        - Bills
+  /api/v1/invitations:
+    get:
+      operationId: ListInvitations
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        items:
+                          $ref: "#/components/schemas/model.Invitation"
+                        type: array
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Invitations
+      tags:
+        - Invitations
+  "/api/v1/invitations/{invitationId}/accept":
+    post:
+      operationId: AcceptInvitation
+      parameters:
+        - description: invitationId
+          in: path
+          name: invitationId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Accept Invitation
+      tags:
+        - Invitations
+  "/api/v1/invitations/{invitationId}/decline":
+    post:
+      operationId: DeclineInvitation
+      parameters:
+        - description: invitationId
+          in: path
+          name: invitationId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Decline Invitation
+      tags:
+        - Invitations
   /api/v1/me:
     get:
-      tags:
-      - Account
       operationId: CurrentAccount
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/dto.MeResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
       summary: Current Account
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMeResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-  /api/v1/users:
-    put:
       tags:
-      - Account
-      operationId: UpdateProfile
-      summary: Update Profile
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessUser'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserUpdateRequest'
-    delete:
-      tags:
-      - Account
-      operationId: DeleteAccount
-      summary: Delete Account
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-  /api/v1/users/{id}:
-    get:
-      tags:
-      - Account
-      operationId: GetOwnProfile
-      summary: Get Own Profile
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessUser'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-  /api/v1/users/theme:
+        - Account
+  /api/v1/rooms:
     post:
-      tags:
-      - Themes
-      operationId: SelectTheme
-      summary: Select Theme
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessUserTheme'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
+      operationId: CreateRoom
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UserThemeRequest'
-    get:
-      tags:
-      - Themes
-      operationId: CurrentTheme
-      summary: Current Theme
+              $ref: "#/components/schemas/dto.RoomRequest"
+        description: Request body
+        required: true
       responses:
-        '200':
+        "201":
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessUserTheme'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.Room"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
         default:
-          $ref: '#/components/responses/Failure'
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Create Room
+      tags:
+        - Rooms
+  "/api/v1/rooms/{id}":
+    delete:
+      operationId: DeleteRoom
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Delete Room
+      tags:
+        - Rooms
+    get:
+      operationId: GetRoom
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.Room"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Get Room
+      tags:
+        - Rooms
+    put:
+      operationId: UpdateRoom
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.UpdateRoomRequest"
+        description: Request body
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.Room"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Update Room
+      tags:
+        - Rooms
+  "/api/v1/rooms/{id}/bills":
+    get:
+      operationId: ListBills
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        items:
+                          $ref: "#/components/schemas/model.RoomBill"
+                        type: array
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Bills
+      tags:
+        - Bills
+    post:
+      operationId: CreateBill
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.RoomBillRequest"
+        description: Request body
+        required: true
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.RoomBill"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Create Bill
+      tags:
+        - Bills
+  "/api/v1/rooms/{id}/bills/{billId}":
+    get:
+      operationId: GetBill
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: billId
+          in: path
+          name: billId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.RoomBill"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Get Bill
+      tags:
+        - Bills
+  "/api/v1/rooms/{id}/bills/{billId}/payments":
+    post:
+      operationId: SubmitPayment
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: billId
+          in: path
+          name: billId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.CreateRoomBillPaymentRequest"
+        description: Request body
+        required: true
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.RoomBillPayment"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Submit Payment
+      tags:
+        - Bills
+  "/api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/approve":
+    post:
+      description: The bill creator reviews a pending payment.
+      operationId: ApprovePayment
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: billId
+          in: path
+          name: billId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: paymentId
+          in: path
+          name: paymentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.RoomBillPayment"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        "409":
+          description: This payment has already been reviewed. (code 1088)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Approve Payment
+      tags:
+        - Bills
+  "/api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/reject":
+    post:
+      description: The bill creator reviews a pending payment.
+      operationId: RejectPayment
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: billId
+          in: path
+          name: billId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: paymentId
+          in: path
+          name: paymentId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.RoomBillPayment"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        "409":
+          description: This payment has already been reviewed. (code 1088)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Reject Payment
+      tags:
+        - Bills
+  "/api/v1/rooms/{id}/bills/{billId}/shares":
+    get:
+      operationId: ListShares
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: billId
+          in: path
+          name: billId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/handler.BillSharesResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Shares
+      tags:
+        - Bills
+    post:
+      description: Assign once per bill. Use active user IDs and positive amounts
+        whose sum equals the bill total.
+      operationId: AssignShares
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: billId
+          in: path
+          name: billId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.CreateRoomBillSharesRequest"
+        description: Request body
+        required: true
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/handler.BillSharesResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Assign Shares
+      tags:
+        - Bills
+  "/api/v1/rooms/{id}/invitations":
+    post:
+      operationId: InviteMember
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/handler.InviteRequest"
+        description: Request body
+        required: true
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.Invitation"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Invite Member
+      tags:
+        - Invitations
+  "/api/v1/rooms/{id}/leave":
+    post:
+      operationId: LeaveRoom
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Leave Room
+      tags:
+        - Rooms
+  "/api/v1/rooms/{id}/members":
+    get:
+      operationId: ListMembers
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        items:
+                          $ref: "#/components/schemas/model.RoomMember"
+                        type: array
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Members
+      tags:
+        - Rooms
+  "/api/v1/rooms/{id}/tasks":
+    get:
+      operationId: ListTasks
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: limit
+          in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - description: offset
+          in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/handler.TaskListResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Tasks
+      tags:
+        - Tasks
+    post:
+      description: Use exactly one member for one_time and omit frequency and
+        repeatUntil. Recurring tasks require a frequency. Monthly deadlines use
+        the original local day, clamped to the last day of short months.
+      operationId: CreateTask
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.CreateTaskRequest"
+        description: Request body
+        required: true
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.Task"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Create Task
+      tags:
+        - Tasks
+  "/api/v1/rooms/{id}/tasks/{taskId}":
+    get:
+      operationId: GetTask
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: taskId
+          in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.Task"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Get Task
+      tags:
+        - Tasks
+  "/api/v1/rooms/{id}/tasks/{taskId}/members":
+    put:
+      operationId: ReplaceRoster
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: taskId
+          in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/handler.RosterRequest"
+        description: Request body
+        required: true
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Replace Roster
+      tags:
+        - Tasks
+  "/api/v1/rooms/{id}/tasks/{taskId}/occurrences":
+    get:
+      operationId: ListOccurrences
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: taskId
+          in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: limit
+          in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - description: offset
+          in: query
+          name: offset
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/handler.OccurrenceListResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Occurrences
+      tags:
+        - Tasks
+  "/api/v1/rooms/{id}/tasks/{taskId}/occurrences/{occurrenceId}/complete":
+    post:
+      description: An active roommate can complete or cover a pending turn. Send {}
+        when omitting proof.
+      operationId: CompleteTurn
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: taskId
+          in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: occurrenceId
+          in: path
+          name: occurrenceId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.CompleteTaskRequest"
+        description: Request body
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.TaskOccurrence"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Complete Turn
+      tags:
+        - Tasks
+  "/api/v1/rooms/{id}/tasks/{taskId}/status":
+    patch:
+      operationId: SetTaskStatus
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - description: taskId
+          in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/handler.SetStatusRequest"
+        description: Request body
+        required: true
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Set Task Status
+      tags:
+        - Tasks
+  "/api/v1/rooms/{id}/transfer-ownership":
+    post:
+      operationId: TransferOwnership
+      parameters:
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/handler.TransferRequest"
+        description: Request body
+        required: true
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Transfer Ownership
+      tags:
+        - Rooms
   /api/v1/themes:
     get:
-      tags:
-      - Themes
       operationId: ListThemes
-      summary: List Themes
       responses:
-        '200':
+        "200":
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessListTheme'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-  /api/v1/uploads/images:
-    post:
-      tags:
-      - Uploads
-      operationId: UploadImage
-      summary: Upload Image
-      responses:
-        '201':
-          description: Created
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        items:
+                          $ref: "#/components/schemas/model.Theme"
+                        type: array
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessUploaded'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '413':
-          $ref: '#/components/responses/TooLarge'
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
         default:
-          $ref: '#/components/responses/Failure'
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: List Themes
+      tags:
+        - Themes
+  /api/v1/uploads/images:
+    post:
+      description: Send JPEG, PNG or WebP in the image field (up to 5 MiB).
+      operationId: UploadImage
       requestBody:
-        required: true
         content:
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Image'
-      description: Send JPEG, PNG or WebP in the image field (up to 5 MiB).
-  /api/v1/rooms:
-    post:
-      tags:
-      - Rooms
-      operationId: CreateRoom
-      summary: Create Room
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessRoom'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      requestBody:
+              type: object
+              properties:
+                image:
+                  description: Image file
+                  type: string
+                  format: binary
+              required:
+                - image
         required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RoomRequest'
-  /api/v1/rooms/{id}:
-    put:
-      tags:
-      - Rooms
-      operationId: UpdateRoom
-      summary: Update Room
       responses:
-        '200':
+        "201":
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessRoom'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateRoomRequest'
-    get:
-      tags:
-      - Rooms
-      operationId: GetRoom
-      summary: Get Room
-      responses:
-        '200':
-          description: Success
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/handler.ImageUploadResponse"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessRoom'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        "413":
+          description: Image must be 5 MB or smaller (code 1051)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
         default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Upload Image
+      tags:
+        - Uploads
+  /api/v1/users:
     delete:
-      tags:
-      - Rooms
-      operationId: DeleteRoom
-      summary: Delete Room
+      operationId: DeleteAccount
       responses:
-        '200':
-          description: Success
+        "200":
+          description: Success (data is null)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-  /api/v1/rooms/{id}/members:
-    get:
-      tags:
-      - Rooms
-      operationId: ListMembers
-      summary: List Members
-      responses:
-        '200':
-          description: Success
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "401":
+          description: Missing or invalid authorization header (code 1002)
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessListRoomMember'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
         default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-  /api/v1/rooms/{id}/invitations:
-    post:
-      tags:
-      - Invitations
-      operationId: InviteMember
-      summary: Invite Member
-      responses:
-        '201':
-          description: Created
+          description: Application error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessInvitation'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Invite'
-  /api/v1/rooms/{id}/transfer-ownership:
-    post:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Delete Account
       tags:
-      - Rooms
-      operationId: TransferOwnership
-      summary: Transfer Ownership
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Transfer'
-  /api/v1/rooms/{id}/leave:
-    post:
-      tags:
-      - Rooms
-      operationId: LeaveRoom
-      summary: Leave Room
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-  /api/v1/invitations:
-    get:
-      tags:
-      - Invitations
-      operationId: ListInvitations
-      summary: List Invitations
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessListInvitation'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-  /api/v1/invitations/{invitationId}/accept:
-    post:
-      tags:
-      - Invitations
-      operationId: AcceptInvitation
-      summary: Accept Invitation
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/invitationId'
-  /api/v1/invitations/{invitationId}/decline:
-    post:
-      tags:
-      - Invitations
-      operationId: DeclineInvitation
-      summary: Decline Invitation
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/invitationId'
-  /api/v1/bill-categories:
-    get:
-      tags:
-      - Bills
-      operationId: ListBillCategories
-      summary: List Bill Categories
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessListBillCategory'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-  /api/v1/rooms/{id}/bills:
-    post:
-      tags:
-      - Bills
-      operationId: CreateBill
-      summary: Create Bill
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessRoomBill'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RoomBillRequest'
-    get:
-      tags:
-      - Bills
-      operationId: ListBills
-      summary: List Bills
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessListRoomBill'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-  /api/v1/rooms/{id}/bills/{billId}:
-    get:
-      tags:
-      - Bills
-      operationId: GetBill
-      summary: Get Bill
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessRoomBill'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/billId'
-  /api/v1/rooms/{id}/bills/{billId}/shares:
-    post:
-      tags:
-      - Bills
-      operationId: AssignShares
-      summary: Assign Shares
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Successmembers_RoomBillShare'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/billId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateRoomBillSharesRequest'
-      description: Assign once per bill. Use active user IDs and positive amounts whose sum equals the bill total.
-    get:
-      tags:
-      - Bills
-      operationId: ListShares
-      summary: List Shares
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Successmembers_RoomBillShare'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/billId'
-  /api/v1/rooms/{id}/bills/{billId}/payments:
-    post:
-      tags:
-      - Bills
-      operationId: SubmitPayment
-      summary: Submit Payment
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessRoomBillPayment'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/billId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateRoomBillPaymentRequest'
-  /api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/approve:
-    post:
-      tags:
-      - Bills
-      operationId: ApprovePayment
-      summary: Approve Payment
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessRoomBillPayment'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          $ref: '#/components/responses/Reviewed'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/billId'
-      - $ref: '#/components/parameters/paymentId'
-      description: The bill creator reviews a pending payment.
-  /api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/reject:
-    post:
-      tags:
-      - Bills
-      operationId: RejectPayment
-      summary: Reject Payment
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessRoomBillPayment'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          $ref: '#/components/responses/Reviewed'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/billId'
-      - $ref: '#/components/parameters/paymentId'
-      description: The bill creator reviews a pending payment.
-  /api/v1/rooms/{id}/tasks:
-    post:
-      tags:
-      - Tasks
-      operationId: CreateTask
-      summary: Create Task
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessTask'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateTaskRequest'
-      description: Use exactly one member for one_time and omit frequency and repeatUntil. Recurring tasks require
-        a frequency. Monthly deadlines use the original local day, clamped to the last day of short months.
-    get:
-      tags:
-      - Tasks
-      operationId: ListTasks
-      summary: List Tasks
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Successtasks_Task'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/limit'
-      - $ref: '#/components/parameters/offset'
-  /api/v1/rooms/{id}/tasks/{taskId}:
-    get:
-      tags:
-      - Tasks
-      operationId: GetTask
-      summary: Get Task
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessTask'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/taskId'
-  /api/v1/rooms/{id}/tasks/{taskId}/occurrences:
-    get:
-      tags:
-      - Tasks
-      operationId: ListOccurrences
-      summary: List Occurrences
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Successoccurrences_TaskOccurrence'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/taskId'
-      - $ref: '#/components/parameters/limit'
-      - $ref: '#/components/parameters/offset'
-  /api/v1/rooms/{id}/tasks/{taskId}/occurrences/{occurrenceId}/complete:
-    post:
-      tags:
-      - Tasks
-      operationId: CompleteTurn
-      summary: Complete Turn
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessTaskOccurrence'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/taskId'
-      - name: occurrenceId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CompleteTaskRequest'
-      description: An active roommate can complete or cover a pending turn. Send {} when omitting proof.
-  /api/v1/rooms/{id}/tasks/{taskId}/status:
-    patch:
-      tags:
-      - Tasks
-      operationId: SetTaskStatus
-      summary: Set Task Status
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        default:
-          $ref: '#/components/responses/Failure'
-      parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/taskId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SetStatus'
-  /api/v1/rooms/{id}/tasks/{taskId}/members:
+        - Account
     put:
-      tags:
-      - Tasks
-      operationId: ReplaceRoster
-      summary: Replace Roster
+      operationId: UpdateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/dto.UserUpdateRequest"
+        description: Request body
+        required: true
       responses:
-        '200':
+        "200":
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessMessage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.User"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
         default:
-          $ref: '#/components/responses/Failure'
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Update Profile
+      tags:
+        - Account
+  "/api/v1/users/{id}":
+    get:
+      operationId: GetOwnProfile
       parameters:
-      - $ref: '#/components/parameters/id'
-      - $ref: '#/components/parameters/taskId'
+        - description: id
+          in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.User"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Get Own Profile
+      tags:
+        - Account
+  /api/v1/users/theme:
+    get:
+      operationId: CurrentTheme
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.UserTheme"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Current Theme
+      tags:
+        - Themes
+    post:
+      operationId: SelectTheme
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Roster'
+              $ref: "#/components/schemas/dto.UserThemeRequest"
+        description: Request body
+        required: true
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/apiresponse.SuccessResponse"
+                  - properties:
+                      data:
+                        $ref: "#/components/schemas/model.UserTheme"
+                    type: object
+        "401":
+          description: Missing or invalid authorization header (code 1002)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+        default:
+          description: Application error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      security:
+        - BearerAuth: []
+      summary: Select Theme
+      tags:
+        - Themes
+  /health/live:
+    get:
+      operationId: HealthLive
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+      summary: Health Live
+      tags:
+        - System
+  /health/ready:
+    get:
+      operationId: HealthReady
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+        "503":
+          description: Database unavailable (code 1019)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.ErrorResponse"
+      summary: Health Ready
+      tags:
+        - System
+  /hello:
+    get:
+      operationId: Hello
+      responses:
+        "200":
+          description: Success (data is null)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/apiresponse.SuccessResponse"
+      summary: Hello
+      tags:
+        - System
 components:
-  parameters:
-    id:
-      name: id
-      in: path
+  requestBodies:
+    dto.SocialLoginRequest:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/dto.SocialLoginRequest"
+      description: Request body
       required: true
-      schema:
-        type: string
-        format: uuid
-    invitationId:
-      name: invitationId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    billId:
-      name: billId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    paymentId:
-      name: paymentId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    limit:
-      name: limit
-      in: query
-      schema:
-        type: integer
-        minimum: 1
-        default: 50
-        maximum: 100
-    offset:
-      name: offset
-      in: query
-      schema:
-        type: integer
-        minimum: 0
-        default: 0
-    taskId:
-      name: taskId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
   securitySchemes:
     BearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-  responses:
-    Failure:
-      description: See the application error catalog for codes.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Failure'
-          example:
-            code: 1014
-            data: null
-            message: Internal Server Error
-    Unauthorized:
-      description: See the application error catalog for codes.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Failure'
-          example:
-            code: 1002
-            data: null
-            message: Missing or invalid authorization header
-    Reviewed:
-      description: See the application error catalog for codes.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Failure'
-          example:
-            code: 1088
-            data: null
-            message: This payment has already been reviewed.
-    Unavailable:
-      description: See the application error catalog for codes.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Failure'
-          example:
-            code: 1019
-            data: null
-            message: Database unavailable
-    TooLarge:
-      description: See the application error catalog for codes.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Failure'
-          example:
-            code: 1051
-            data: null
-            message: Image must be 5 MB or smaller
+      description: Enter Bearer followed by a space and the access token.
+      in: header
+      name: Authorization
+      type: apiKey
   schemas:
-    SuccessEnvelope:
-      type: object
-      required: [code, data, message]
+    apiresponse.ErrorResponse:
       properties:
-        code: {type: integer, enum: [0]}
-        message: {type: string}
-    RoomBillRequest:
-      type: object
-      properties:
-        categoryId:
-          type: string
-          format: uuid
-        name:
-          type: string
-        description:
-          type: string
+        code:
+          example: 1014
+          minimum: 1
+          type: integer
+        data:
           nullable: true
-        total:
-          type: number
-          minimum: 0
-          exclusiveMinimum: true
-        dueDate:
+        message:
+          example: Internal Server Error
           type: string
-          format: date-time
+      required:
+        - code
+        - data
+        - message
+      type: object
+    apiresponse.SuccessResponse:
+      properties:
+        code:
+          enum:
+            - 0
+          type: integer
+        data:
           nullable: true
-        receiptImageUrl:
-          type: string
-          nullable: true
-      required:
-      - categoryId
-      - name
-      - total
-    CreateRoomBillSharesRequest:
-      type: object
-      properties:
-        members:
-          type: array
-          items:
-            $ref: '#/components/schemas/RoomBillShareItem'
-      required:
-      - members
-    RoomBillShareItem:
-      type: object
-      properties:
-        userId:
-          type: string
-          format: uuid
-        amount:
-          type: number
-          minimum: 0
-          exclusiveMinimum: true
-      required:
-      - userId
-      - amount
-    CreateRoomBillPaymentRequest:
-      type: object
-      properties:
-        billShareId:
-          type: string
-          format: uuid
-        note:
-          type: string
-          nullable: true
-        proofUrl:
-          type: string
-        amount:
-          type: number
-          minimum: 0
-          exclusiveMinimum: true
-      required:
-      - billShareId
-      - proofUrl
-      - amount
-    SocialLoginRequest:
-      type: object
-      properties:
-        idToken:
+        message:
           type: string
       required:
-      - idToken
-    AuthResponse:
+        - code
+        - data
+        - message
       type: object
+    dto.AuthResponse:
       properties:
         AccessToken:
           type: string
         TokenType:
           type: string
         User:
-          $ref: '#/components/schemas/UserResponse'
-    UserResponse:
+          $ref: "#/components/schemas/dto.UserResponse"
       type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        name:
-          type: string
-        profileUrl:
-          type: string
-        email:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    UserUpdateRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          nullable: true
-        email:
-          type: string
-          nullable: true
-        profileUrl:
-          type: string
-          nullable: true
-    MeResponse:
-      type: object
-      properties:
-        user:
-          $ref: '#/components/schemas/UserResponse'
-        room:
-          allOf:
-          - $ref: '#/components/schemas/RoomResponse'
-          nullable: true
-        theme:
-          allOf:
-          - $ref: '#/components/schemas/ThemeResponse'
-          nullable: true
-    CreateTaskRequest:
-      type: object
-      properties:
-        name:
-          type: string
-        description:
-          type: string
-          nullable: true
-        scheduleType:
-          type: string
-          enum:
-          - one_time
-          - recurring
-        firstDueAt:
-          type: string
-          format: date-time
-          description: Must be in the future.
-        repeatUntil:
-          type: string
-          format: date-time
-          nullable: true
-        frequency:
-          type: string
-          nullable: true
-          enum:
-          - daily
-          - weekly
-          - monthly
-          - null
-        timezone:
-          type: string
-          example: Asia/Bangkok
-        gracePeriodMinutes:
-          type: integer
-          nullable: true
-          minimum: 0
-          maximum: 10080
-          default: 1440
-        memberIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-          minItems: 1
-          uniqueItems: true
-          description: Room membership IDs, in rotation order.
-      required:
-      - name
-      - scheduleType
-      - firstDueAt
-      - timezone
-      - memberIds
-    CompleteTaskRequest:
-      type: object
+    dto.CompleteTaskRequest:
       properties:
         proofUrl:
+          format: uri
           type: string
           nullable: true
-    ThemeResponse:
       type: object
+    dto.CreateRoomBillPaymentRequest:
       properties:
-        primaryColor:
-          type: string
-        secondaryColor:
-          type: string
-        backgroundColor:
-          type: string
-        backgroundImage:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    UserThemeRequest:
-      type: object
-      properties:
-        themeId:
-          type: string
-          format: uuid
-      required:
-      - themeId
-    RoomRequest:
-      type: object
-      properties:
-        roomName:
-          type: string
-        roomNumber:
-          type: string
-      required:
-      - roomName
-      - roomNumber
-    RoomResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        roomNumber:
-          type: string
-        roomName:
-          type: string
-        roomCode:
-          type: string
-        roomMember:
-          type: array
-          items:
-            $ref: '#/components/schemas/RoomMemberResponse'
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    UpdateRoomRequest:
-      type: object
-      properties:
-        roomName:
-          type: string
-          nullable: true
-        roomNumber:
-          type: string
-          nullable: true
-    RoomMemberResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-        name:
-          type: string
-        profileUrl:
-          type: string
-        email:
-          type: string
-        role:
-          type: string
-        joinedAt:
-          type: string
-          format: date-time
-        leaveAt:
-          type: string
-          format: date-time
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    RoomBill:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        roomId:
-          type: string
-          format: uuid
-        categoryId:
-          type: string
-          format: uuid
-        name:
-          type: string
-        description:
-          type: string
-          nullable: true
-        total:
+        amount:
           type: number
-        status:
-          type: string
-        dueDate:
-          type: string
-          format: date-time
-          nullable: true
-        createdBy:
-          type: string
-          format: uuid
-        receiptImageUrl:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        room:
-          $ref: '#/components/schemas/Room'
-        billCategory:
-          $ref: '#/components/schemas/BillCategory'
-        creator:
-          $ref: '#/components/schemas/User'
-    RoomBillPayment:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
         billShareId:
-          type: string
           format: uuid
-        userId:
-          type: string
-          format: uuid
-        status:
           type: string
         note:
           type: string
           nullable: true
         proofUrl:
           type: string
-        amount:
-          type: number
-        reviewedBy:
-          type: string
-          format: uuid
-          nullable: true
-        reviewedAt:
-          type: string
-          format: date-time
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        billShare:
-          $ref: '#/components/schemas/RoomBillShare'
-        user:
-          $ref: '#/components/schemas/User'
-        reviewer:
-          allOf:
-          - $ref: '#/components/schemas/User'
-          nullable: true
-    RoomMember:
+      required:
+        - amount
+        - billShareId
+        - proofUrl
       type: object
+    dto.CreateRoomBillSharesRequest:
       properties:
-        id:
+        members:
+          items:
+            $ref: "#/components/schemas/dto.RoomBillShareItem"
+          minItems: 1
+          type: array
+      required:
+        - members
+      type: object
+    dto.CreateTaskRequest:
+      properties:
+        description:
           type: string
-          format: uuid
-        roomId:
+          nullable: true
+        firstDueAt:
+          format: date-time
           type: string
-          format: uuid
-        userId:
-          type: string
-          format: uuid
-        role:
-          type: string
+        frequency:
           enum:
-          - owner
-          - member
-        joinedAt:
+            - daily
+            - weekly
+            - monthly
           type: string
-          format: date-time
           nullable: true
-        leaveAt:
-          type: string
-          format: date-time
+        gracePeriodMinutes:
+          default: 1440
+          maximum: 10080
+          minimum: 0
+          type: integer
           nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        user:
-          $ref: '#/components/schemas/User'
-    User:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
+        memberIds:
+          items:
+            type: string
+          minItems: 1
+          type: array
+          uniqueItems: true
         name:
           type: string
-        profileUrl:
-          type: string
-        email:
-          type: string
-        createdAt:
-          type: string
+        repeatUntil:
           format: date-time
-        updatedAt:
           type: string
-          format: date-time
-    Invitation:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        roomId:
-          type: string
-          format: uuid
-        inviterId:
-          type: string
-          format: uuid
-        inviteeId:
-          type: string
-          format: uuid
-        status:
-          type: string
+          nullable: true
+        scheduleType:
           enum:
-          - pending
-          - accepted
-          - rejected
-        createdAt:
+            - one_time
+            - recurring
           type: string
-          format: date-time
-        updatedAt:
+        timezone:
+          example: Asia/Bangkok
           type: string
-          format: date-time
+      required:
+        - firstDueAt
+        - memberIds
+        - name
+        - scheduleType
+        - timezone
+      type: object
+    dto.MeResponse:
+      properties:
         room:
-          $ref: '#/components/schemas/Room'
-    Task:
+          $ref: "#/components/schemas/dto.RoomResponse"
+        theme:
+          $ref: "#/components/schemas/dto.ThemeResponse"
+        user:
+          $ref: "#/components/schemas/dto.UserResponse"
       type: object
+    dto.RoomBillRequest:
       properties:
-        id:
-          type: string
+        categoryId:
           format: uuid
-        roomId:
-          type: string
-          format: uuid
-        name:
           type: string
         description:
           type: string
           nullable: true
-        scheduleType:
-          type: string
-        createdBy:
-          type: string
-          format: uuid
-        firstDueAt:
-          type: string
+        dueDate:
           format: date-time
-        repeatUntil:
-          type: string
-          format: date-time
-          nullable: true
-        frequency:
           type: string
           nullable: true
-        timezone:
+        name:
           type: string
-        gracePeriodMinutes:
-          type: integer
-        status:
+        receiptImageUrl:
           type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        members:
-          type: array
-          items:
-            $ref: '#/components/schemas/TaskMember'
-    TaskMember:
+          nullable: true
+        total:
+          type: number
+      required:
+        - categoryId
+        - name
+        - total
       type: object
+    dto.RoomBillShareItem:
       properties:
-        id:
-          type: string
-          format: uuid
-        taskId:
-          type: string
-          format: uuid
-        memberId:
-          type: string
-          format: uuid
-        orderNo:
-          type: integer
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    TaskOccurrence:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        taskId:
-          type: string
-          format: uuid
-        dueAt:
-          type: string
-          format: date-time
-        expiresAt:
-          type: string
-          format: date-time
-        assignedMemberId:
-          type: string
-          format: uuid
-        status:
-          type: string
-        completedByMemberId:
-          type: string
-          format: uuid
-          nullable: true
-        completedAt:
-          type: string
-          format: date-time
-          nullable: true
-        proofUrl:
-          type: string
-          nullable: true
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    UserTheme:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
+        amount:
+          type: number
         userId:
-          type: string
           format: uuid
-        themeId:
           type: string
-          format: uuid
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        user:
-          $ref: '#/components/schemas/User'
-        theme:
-          $ref: '#/components/schemas/Theme'
-    Theme:
+      required:
+        - amount
+        - userId
       type: object
+    dto.RoomMemberResponse:
       properties:
-        id:
+        createdAt:
+          format: date-time
           type: string
+        email:
+          type: string
+        id:
+          type: integer
+        joinedAt:
+          format: date-time
+          type: string
+        leaveAt:
+          format: date-time
+          type: string
+          nullable: true
+        name:
+          type: string
+        profileUrl:
+          type: string
+        role:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    dto.RoomRequest:
+      properties:
+        roomName:
+          type: string
+        roomNumber:
+          type: string
+      required:
+        - roomName
+        - roomNumber
+      type: object
+    dto.RoomResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        id:
           format: uuid
+          type: string
+        roomCode:
+          type: string
+        roomMember:
+          items:
+            $ref: "#/components/schemas/dto.RoomMemberResponse"
+          type: array
+        roomName:
+          type: string
+        roomNumber:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    dto.SocialLoginRequest:
+      properties:
+        idToken:
+          type: string
+      required:
+        - idToken
+      type: object
+    dto.ThemeResponse:
+      properties:
+        backgroundColor:
+          type: string
+        backgroundImage:
+          type: string
+          nullable: true
+        createdAt:
+          format: date-time
+          type: string
         primaryColor:
           type: string
         secondaryColor:
           type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    dto.UpdateRoomRequest:
+      properties:
+        roomName:
+          type: string
+          nullable: true
+        roomNumber:
+          type: string
+          nullable: true
+      type: object
+    dto.UserResponse:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        email:
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        profileUrl:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    dto.UserThemeRequest:
+      properties:
+        themeId:
+          format: uuid
+          type: string
+      required:
+        - themeId
+      type: object
+    dto.UserUpdateRequest:
+      properties:
+        email:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        profileUrl:
+          type: string
+          nullable: true
+      type: object
+    handler.BillSharesResponse:
+      properties:
+        members:
+          items:
+            $ref: "#/components/schemas/model.RoomBillShare"
+          type: array
+      required:
+        - members
+      type: object
+    handler.ImageUploadResponse:
+      properties:
+        imageUrl:
+          type: string
+      required:
+        - imageUrl
+      type: object
+    handler.InviteRequest:
+      properties:
+        inviteeId:
+          type: string
+      required:
+        - inviteeId
+      type: object
+    handler.OccurrenceListResponse:
+      properties:
+        occurrences:
+          items:
+            $ref: "#/components/schemas/model.TaskOccurrence"
+          type: array
+      required:
+        - occurrences
+      type: object
+    handler.RosterRequest:
+      properties:
+        memberIds:
+          items:
+            type: string
+          type: array
+      required:
+        - memberIds
+      type: object
+    handler.SetStatusRequest:
+      properties:
+        status:
+          enum:
+            - active
+            - paused
+            - archived
+          type: string
+      required:
+        - status
+      type: object
+    handler.TaskListResponse:
+      properties:
+        tasks:
+          items:
+            $ref: "#/components/schemas/model.Task"
+          type: array
+      required:
+        - tasks
+      type: object
+    handler.TransferRequest:
+      properties:
+        newOwnerId:
+          type: string
+      required:
+        - newOwnerId
+      type: object
+    model.BillCategory:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        imageUrl:
+          type: string
+        name:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.Invitation:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        inviteeId:
+          format: uuid
+          type: string
+        inviterId:
+          format: uuid
+          type: string
+        room:
+          $ref: "#/components/schemas/model.Room"
+        roomId:
+          format: uuid
+          type: string
+        status:
+          $ref: "#/components/schemas/model.Status"
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.RoleEnum:
+      enum:
+        - owner
+        - member
+      type: string
+      x-enum-varnames:
+        - RoleAdmin
+        - RoleMember
+    model.Room:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          format: uuid
+          type: string
+        id:
+          format: uuid
+          type: string
+        roomCode:
+          type: string
+        roomName:
+          type: string
+        roomNumber:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.RoomBill:
+      properties:
+        billCategory:
+          $ref: "#/components/schemas/model.BillCategory"
+        categoryId:
+          format: uuid
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          format: uuid
+          type: string
+        creator:
+          $ref: "#/components/schemas/model.User"
+        description:
+          type: string
+          nullable: true
+        dueDate:
+          format: date-time
+          type: string
+          nullable: true
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        receiptImageUrl:
+          type: string
+          nullable: true
+        room:
+          $ref: "#/components/schemas/model.Room"
+        roomId:
+          format: uuid
+          type: string
+        status:
+          type: string
+        total:
+          type: number
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.RoomBillPayment:
+      properties:
+        amount:
+          type: number
+        billShare:
+          $ref: "#/components/schemas/model.RoomBillShare"
+        billShareId:
+          format: uuid
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        note:
+          type: string
+          nullable: true
+        proofUrl:
+          type: string
+        reviewedAt:
+          format: date-time
+          type: string
+          nullable: true
+        reviewedBy:
+          format: uuid
+          type: string
+          nullable: true
+        reviewer:
+          $ref: "#/components/schemas/model.User"
+        status:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        user:
+          $ref: "#/components/schemas/model.User"
+        userId:
+          format: uuid
+          type: string
+      type: object
+    model.RoomBillShare:
+      properties:
+        amount:
+          type: number
+        approvedAmount:
+          type: number
+        billId:
+          format: uuid
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        paymentStatus:
+          type: string
+        pendingAmount:
+          type: number
+        remainingAmount:
+          type: number
+        shareAmount:
+          type: number
+        updatedAt:
+          format: date-time
+          type: string
+        user:
+          $ref: "#/components/schemas/model.User"
+        userId:
+          format: uuid
+          type: string
+      type: object
+    model.RoomMember:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        joinedAt:
+          format: date-time
+          type: string
+          nullable: true
+        leaveAt:
+          format: date-time
+          type: string
+          nullable: true
+        role:
+          $ref: "#/components/schemas/model.RoleEnum"
+        roomId:
+          format: uuid
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        user:
+          $ref: "#/components/schemas/model.User"
+        userId:
+          format: uuid
+          type: string
+      type: object
+    model.Status:
+      enum:
+        - pending
+        - accepted
+        - rejected
+      type: string
+      x-enum-varnames:
+        - InvitationPending
+        - InvitationAccepted
+        - InvitationDeclined
+    model.Task:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          format: uuid
+          type: string
+        description:
+          type: string
+          nullable: true
+        firstDueAt:
+          format: date-time
+          type: string
+        frequency:
+          type: string
+          nullable: true
+        gracePeriodMinutes:
+          type: integer
+        id:
+          format: uuid
+          type: string
+        members:
+          items:
+            $ref: "#/components/schemas/model.TaskMember"
+          type: array
+        name:
+          type: string
+        repeatUntil:
+          format: date-time
+          type: string
+          nullable: true
+        roomId:
+          format: uuid
+          type: string
+        scheduleType:
+          type: string
+        status:
+          type: string
+        timezone:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.TaskMember:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        memberId:
+          format: uuid
+          type: string
+        orderNo:
+          type: integer
+        taskId:
+          format: uuid
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.TaskOccurrence:
+      properties:
+        assignedMemberId:
+          format: uuid
+          type: string
+        completedAt:
+          format: date-time
+          type: string
+          nullable: true
+        completedByMemberId:
+          format: uuid
+          type: string
+          nullable: true
+        createdAt:
+          format: date-time
+          type: string
+        dueAt:
+          format: date-time
+          type: string
+        expiresAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        proofUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+        taskId:
+          format: uuid
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.Theme:
+      properties:
         backgroundColor:
           type: string
         backgroundImgUrl:
           type: string
           nullable: true
         createdAt:
-          type: string
           format: date-time
-        updatedAt:
           type: string
-          format: date-time
-    RoomBillShare:
-      type: object
-      properties:
         id:
-          type: string
           format: uuid
-        billId:
           type: string
-          format: uuid
-        userId:
+        primaryColor:
           type: string
-          format: uuid
-        amount:
-          type: number
-        shareAmount:
-          type: number
-        approvedAmount:
-          type: number
-        pendingAmount:
-          type: number
-        remainingAmount:
-          type: number
-        paymentStatus:
+        secondaryColor:
           type: string
+        updatedAt:
+          format: date-time
+          type: string
+      type: object
+    model.User:
+      properties:
         createdAt:
-          type: string
           format: date-time
-        updatedAt:
           type: string
-          format: date-time
-        user:
-          $ref: '#/components/schemas/User'
-    Room:
-      type: object
-      properties:
+        email:
+          type: string
         id:
-          type: string
           format: uuid
-        roomName:
           type: string
-        roomCode:
-          type: string
-        roomNumber:
-          type: string
-        createdBy:
-          type: string
-          format: uuid
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-    BillCategory:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
         name:
           type: string
-        imageUrl:
+        profileUrl:
           type: string
-        createdAt:
-          type: string
-          format: date-time
         updatedAt:
-          type: string
           format: date-time
-    Invite:
-      type: object
-      properties:
-        inviteeId:
           type: string
+      type: object
+    model.UserTheme:
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        id:
           format: uuid
-      required:
-      - inviteeId
-    Transfer:
-      type: object
-      properties:
-        newOwnerId:
           type: string
+        theme:
+          $ref: "#/components/schemas/model.Theme"
+        themeId:
           format: uuid
-      required:
-      - newOwnerId
-    Roster:
-      type: object
-      properties:
-        memberIds:
-          type: array
-          items:
-            type: string
-            format: uuid
-      required:
-      - memberIds
-    SetStatus:
-      type: object
-      properties:
-        status:
           type: string
-          enum:
-          - active
-          - paused
-          - archived
-      required:
-      - status
-    Image:
-      type: object
-      properties:
-        image:
+        updatedAt:
+          format: date-time
           type: string
-          format: binary
-      required:
-      - image
-    Uploaded:
-      type: object
-      properties:
-        imageUrl:
+        user:
+          $ref: "#/components/schemas/model.User"
+        userId:
+          format: uuid
           type: string
-          format: uri
-      required:
-      - imageUrl
-    SuccessMessage:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: object
-            nullable: true
-            enum:
-            - null
-    SuccessAuthResponse:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/AuthResponse'
-    SuccessMeResponse:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/MeResponse'
-    SuccessUser:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/User'
-    SuccessUserTheme:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/UserTheme'
-    SuccessListTheme:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: array
-            items:
-              $ref: '#/components/schemas/Theme'
-    SuccessUploaded:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/Uploaded'
-    SuccessRoom:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/Room'
-    SuccessListRoomMember:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: array
-            items:
-              $ref: '#/components/schemas/RoomMember'
-    SuccessInvitation:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/Invitation'
-    SuccessListInvitation:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: array
-            items:
-              $ref: '#/components/schemas/Invitation'
-    SuccessListBillCategory:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: array
-            items:
-              $ref: '#/components/schemas/BillCategory'
-    SuccessRoomBill:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/RoomBill'
-    SuccessListRoomBill:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: array
-            items:
-              $ref: '#/components/schemas/RoomBill'
-    Successmembers_RoomBillShare:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: object
-            properties:
-              members:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RoomBillShare'
-            required:
-            - members
-    SuccessRoomBillPayment:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/RoomBillPayment'
-    SuccessTask:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/Task'
-    Successtasks_Task:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: object
-            properties:
-              tasks:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Task'
-            required:
-            - tasks
-    Successoccurrences_TaskOccurrence:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            type: object
-            properties:
-              occurrences:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TaskOccurrence'
-            required:
-            - occurrences
-    SuccessTaskOccurrence:
-      allOf:
-      - $ref: '#/components/schemas/SuccessEnvelope'
-      - type: object
-        properties:
-          data:
-            $ref: '#/components/schemas/TaskOccurrence'
-    Failure:
       type: object
-      properties:
-        code:
-          type: integer
-          minimum: 1
-        data:
-          type: object
-          nullable: true
-          enum:
-          - null
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message

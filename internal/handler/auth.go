@@ -22,6 +22,16 @@ func NewAuthHandler(
 	}
 }
 
+// @Summary Google Login
+// @ID GoogleLogin
+// @Tags Sign-in
+// @Produce json
+// @Accept json
+// @Param body body dto.SocialLoginRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse{data=dto.AuthResponse} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/auth/google [post]
 func (h *AuthHandler) GoogleLogin(c *gin.Context) {
 	var req dto.SocialLoginRequest
 
@@ -57,6 +67,16 @@ func (h *AuthHandler) GoogleLogin(c *gin.Context) {
 	})
 }
 
+// @Summary Apple Login
+// @ID AppleLogin
+// @Tags Sign-in
+// @Produce json
+// @Accept json
+// @Param body body dto.SocialLoginRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse{data=dto.AuthResponse} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/auth/apple [post]
 func (h *AuthHandler) LoginWithApple(c *gin.Context) {
 	ctx := c.Request.Context()
 	var rawToken dto.SocialLoginRequest

@@ -15,13 +15,13 @@ const (
 )
 
 type Invitation struct {
-	ID        uuid.UUID `json:"id" gorm:"type:uuid;default:gen_random_uuid();primaryKey"`
-	RoomID    uuid.UUID `json:"roomId" gorm:"type:uuid;not null"`
-	InviterID uuid.UUID `json:"inviterId" gorm:"type:uuid;not null"`
-	InviteeID uuid.UUID `json:"inviteeId" gorm:"type:uuid;not null"`
+	ID        uuid.UUID `json:"id" gorm:"type:uuid;default:gen_random_uuid();primaryKey" format:"uuid"`
+	RoomID    uuid.UUID `json:"roomId" gorm:"type:uuid;not null" format:"uuid"`
+	InviterID uuid.UUID `json:"inviterId" gorm:"type:uuid;not null" format:"uuid"`
+	InviteeID uuid.UUID `json:"inviteeId" gorm:"type:uuid;not null" format:"uuid"`
 	Status    Status    `json:"status" gorm:"type:status;not null;default:pending"`
-	CreatedAt time.Time `json:"createdAt" gorm:"autoCreateTime"`
-	UpdatedAt time.Time `json:"updatedAt" gorm:"autoUpdateTime"`
+	CreatedAt time.Time `json:"createdAt" gorm:"autoCreateTime" format:"date-time"`
+	UpdatedAt time.Time `json:"updatedAt" gorm:"autoUpdateTime" format:"date-time"`
 
 	Room Room `json:"room" gorm:"foreignKey:RoomID;references:ID"`
 }

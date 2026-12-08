@@ -31,6 +31,16 @@ func (h *UserHandler) GetUsers(c *gin.Context) {
 
 }
 
+// @Summary Get Own Profile
+// @ID GetOwnProfile
+// @Tags Account
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.User} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/users/{id} [get]
 func (h *UserHandler) GetUserById(c *gin.Context) {
 	actorID, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
@@ -69,6 +79,17 @@ func (h *UserHandler) CreateUser(c *gin.Context) {
 
 }
 
+// @Summary Update Profile
+// @ID UpdateProfile
+// @Tags Account
+// @Produce json
+// @Security BearerAuth
+// @Accept json
+// @Param body body dto.UserUpdateRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.User} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/users [put]
 func (h *UserHandler) UpdateUser(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
@@ -89,6 +110,15 @@ func (h *UserHandler) UpdateUser(c *gin.Context) {
 
 }
 
+// @Summary Delete Account
+// @ID DeleteAccount
+// @Tags Account
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/users [delete]
 func (h *UserHandler) DeleteUser(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
@@ -104,6 +134,17 @@ func (h *UserHandler) DeleteUser(c *gin.Context) {
 
 }
 
+// @Summary Select Theme
+// @ID SelectTheme
+// @Tags Themes
+// @Produce json
+// @Security BearerAuth
+// @Accept json
+// @Param body body dto.UserThemeRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.UserTheme} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/users/theme [post]
 func (h *UserHandler) CreateUserTheme(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
@@ -125,6 +166,15 @@ func (h *UserHandler) CreateUserTheme(c *gin.Context) {
 	apiresponse.Success(c, 200, userTheme)
 }
 
+// @Summary Current Theme
+// @ID CurrentTheme
+// @Tags Themes
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.UserTheme} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/users/theme [get]
 func (h *UserHandler) GetUserTheme(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {
@@ -139,6 +189,15 @@ func (h *UserHandler) GetUserTheme(c *gin.Context) {
 	apiresponse.Success(c, 200, user)
 }
 
+// @Summary Current Account
+// @ID CurrentAccount
+// @Tags Account
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} apiresponse.SuccessResponse{data=dto.MeResponse} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/me [get]
 func (h *UserHandler) GetAboutMe(c *gin.Context) {
 	userId, err := uuid.Parse(c.GetString(middleware.UserIDContextKey))
 	if err != nil {

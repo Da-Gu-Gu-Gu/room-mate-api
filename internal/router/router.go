@@ -112,7 +112,7 @@ type routeHandlers struct {
 }
 
 func registerRoutes(router *gin.Engine, db *gorm.DB, jwtSecret string, h routeHandlers) {
-	router.GET("/health/live", func(c *gin.Context) { apiresponse.Message(c, "Alive") })
+	router.GET("/health/live", handler.Liveness)
 	router.GET("/health/ready", handler.Readiness(db))
 
 	api := router.Group("/api/v1")
@@ -177,9 +177,7 @@ func registerRoutes(router *gin.Engine, db *gorm.DB, jwtSecret string, h routeHa
 		protected.GET("/bill-categories", h.billHandler.GetBillCategories)
 	}
 
-	router.GET("/hello", func(c *gin.Context) {
-		apiresponse.Message(c, "Hello, World!")
-	})
+	router.GET("/hello", handler.Hello)
 }
 
 func SampleRouteHandler(c *gin.Context) {

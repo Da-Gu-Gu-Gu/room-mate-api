@@ -46,6 +46,17 @@ func respondRoomError(c *gin.Context, err error) {
 	}
 }
 
+// @Summary Create Room
+// @ID CreateRoom
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Accept json
+// @Param body body dto.RoomRequest true "Request body"
+// @Success 201 {object} apiresponse.SuccessResponse{data=model.Room} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms [post]
 func (h *RoomHandler) CreateRoom(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {
@@ -66,6 +77,16 @@ func (h *RoomHandler) CreateRoom(c *gin.Context) {
 	apiresponse.Success(c, http.StatusCreated, createdRoom)
 }
 
+// @Summary Get Room
+// @ID GetRoom
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.Room} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id} [get]
 func (h *RoomHandler) GetRoomById(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {
@@ -84,6 +105,18 @@ func (h *RoomHandler) GetRoomById(c *gin.Context) {
 	apiresponse.Success(c, http.StatusOK, room)
 }
 
+// @Summary Update Room
+// @ID UpdateRoom
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Accept json
+// @Param body body dto.UpdateRoomRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.Room} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id} [put]
 func (h *RoomHandler) UpdateRoom(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {
@@ -107,6 +140,16 @@ func (h *RoomHandler) UpdateRoom(c *gin.Context) {
 	apiresponse.Success(c, http.StatusOK, updatedRoom)
 }
 
+// @Summary Delete Room
+// @ID DeleteRoom
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id} [delete]
 func (h *RoomHandler) DeleteRoom(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {

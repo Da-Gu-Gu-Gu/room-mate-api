@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"room-mate-api/internal/apiresponse"
+	"room-mate-api/internal/model"
 	"strconv"
 	"time"
 
@@ -70,6 +71,19 @@ func taskError(c *gin.Context, err error) {
 	}
 }
 
+// @Summary Create Task
+// @ID CreateTask
+// @Tags Tasks
+// @Produce json
+// @Description Use exactly one member for one_time and omit frequency and repeatUntil. Recurring tasks require a frequency. Monthly deadlines use the original local day, clamped to the last day of short months.
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Accept json
+// @Param body body dto.CreateTaskRequest true "Request body"
+// @Success 201 {object} apiresponse.SuccessResponse{data=model.Task} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks [post]
 func (h *TaskHandler) Create(c *gin.Context) {
 	roomID, _, userID, ok := taskIDs(c)
 	if !ok {
@@ -88,6 +102,18 @@ func (h *TaskHandler) Create(c *gin.Context) {
 	apiresponse.Success(c, http.StatusCreated, task)
 }
 
+// @Summary List Tasks
+// @ID ListTasks
+// @Tags Tasks
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Param limit query integer false "limit" minimum(1) maximum(100) default(50)
+// @Param offset query integer false "offset" minimum(0) default(0)
+// @Success 200 {object} apiresponse.SuccessResponse{data=handler.TaskListResponse} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks [get]
 func (h *TaskHandler) List(c *gin.Context) {
 	roomID, _, userID, ok := taskIDs(c)
 	if !ok {
@@ -102,9 +128,20 @@ func (h *TaskHandler) List(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	apiresponse.Success(c, 200, gin.H{"tasks": tasks})
+	apiresponse.Success(c, 200, TaskListResponse{Tasks: tasks})
 }
 
+// @Summary Get Task
+// @ID GetTask
+// @Tags Tasks
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Param taskId path string true "taskId" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.Task} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks/{taskId} [get]
 func (h *TaskHandler) Get(c *gin.Context) {
 	roomID, taskID, userID, ok := taskIDs(c)
 	if !ok {
@@ -118,6 +155,19 @@ func (h *TaskHandler) Get(c *gin.Context) {
 	apiresponse.Success(c, 200, task)
 }
 
+// @Summary List Occurrences
+// @ID ListOccurrences
+// @Tags Tasks
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Param taskId path string true "taskId" Format(uuid)
+// @Param limit query integer false "limit" minimum(1) maximum(100) default(50)
+// @Param offset query integer false "offset" minimum(0) default(0)
+// @Success 200 {object} apiresponse.SuccessResponse{data=handler.OccurrenceListResponse} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks/{taskId}/occurrences [get]
 func (h *TaskHandler) Occurrences(c *gin.Context) {
 	roomID, taskID, userID, ok := taskIDs(c)
 	if !ok {
@@ -132,9 +182,24 @@ func (h *TaskHandler) Occurrences(c *gin.Context) {
 		taskError(c, err)
 		return
 	}
-	apiresponse.Success(c, 200, gin.H{"occurrences": occurrences})
+	apiresponse.Success(c, 200, OccurrenceListResponse{Occurrences: occurrences})
 }
 
+// @Summary Complete Turn
+// @ID CompleteTurn
+// @Tags Tasks
+// @Produce json
+// @Description An active roommate can complete or cover a pending turn. Send {} when omitting proof.
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Param taskId path string true "taskId" Format(uuid)
+// @Param occurrenceId path string true "occurrenceId" Format(uuid)
+// @Accept json
+// @Param body body dto.CompleteTaskRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse{data=model.TaskOccurrence} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks/{taskId}/occurrences/{occurrenceId}/complete [post]
 func (h *TaskHandler) Complete(c *gin.Context) {
 	roomID, taskID, userID, ok := taskIDs(c)
 	if !ok {
@@ -158,14 +223,25 @@ func (h *TaskHandler) Complete(c *gin.Context) {
 	apiresponse.Success(c, 200, occurrence)
 }
 
+// @Summary Set Task Status
+// @ID SetTaskStatus
+// @Tags Tasks
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Param taskId path string true "taskId" Format(uuid)
+// @Accept json
+// @Param body body handler.SetStatusRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks/{taskId}/status [patch]
 func (h *TaskHandler) Status(c *gin.Context) {
 	roomID, taskID, userID, ok := taskIDs(c)
 	if !ok {
 		return
 	}
-	var req struct {
-		Status string `json:"status"`
-	}
+	var req SetStatusRequest
 	if err := c.ShouldBindJSON(&req); err != nil || (req.Status != "active" && req.Status != "paused" && req.Status != "archived") {
 		apiresponse.Error(c, apiresponse.CodeInvalidTaskStatus)
 		return
@@ -177,14 +253,25 @@ func (h *TaskHandler) Status(c *gin.Context) {
 	apiresponse.Message(c, "OK")
 }
 
+// @Summary Replace Roster
+// @ID ReplaceRoster
+// @Tags Tasks
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Param taskId path string true "taskId" Format(uuid)
+// @Accept json
+// @Param body body handler.RosterRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/tasks/{taskId}/members [put]
 func (h *TaskHandler) Members(c *gin.Context) {
 	roomID, taskID, userID, ok := taskIDs(c)
 	if !ok {
 		return
 	}
-	var req struct {
-		MemberIDs []uuid.UUID `json:"memberIds"`
-	}
+	var req RosterRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		apiresponse.Error(c, apiresponse.CodeInvalidRoster)
 		return
@@ -194,4 +281,20 @@ func (h *TaskHandler) Members(c *gin.Context) {
 		return
 	}
 	apiresponse.Message(c, "OK")
+}
+
+type SetStatusRequest struct {
+	Status string `json:"status" validate:"required" enums:"active,paused,archived"`
+}
+
+type RosterRequest struct {
+	MemberIDs []uuid.UUID `json:"memberIds" validate:"required"`
+}
+
+type TaskListResponse struct {
+	Tasks []model.Task `json:"tasks" validate:"required"`
+}
+
+type OccurrenceListResponse struct {
+	Occurrences []model.TaskOccurrence `json:"occurrences" validate:"required"`
 }

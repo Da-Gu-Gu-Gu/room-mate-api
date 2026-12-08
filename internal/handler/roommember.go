@@ -19,6 +19,15 @@ func NewRoomMemberHandler(roomMemberService *service.RoomMemberService) *RoomMem
 	return &RoomMember{roomMemberService: roomMemberService}
 }
 
+// @Summary List Invitations
+// @ID ListInvitations
+// @Tags Invitations
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} apiresponse.SuccessResponse{data=[]model.Invitation} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/invitations [get]
 func (h *RoomMember) GetMyInvitations(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {
@@ -32,6 +41,16 @@ func (h *RoomMember) GetMyInvitations(c *gin.Context) {
 	apiresponse.Success(c, http.StatusOK, invitations)
 }
 
+// @Summary List Members
+// @ID ListMembers
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse{data=[]model.RoomMember} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/members [get]
 func (h *RoomMember) GetRoomDetail(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {
@@ -50,6 +69,18 @@ func (h *RoomMember) GetRoomDetail(c *gin.Context) {
 	apiresponse.Success(c, http.StatusOK, members)
 }
 
+// @Summary Invite Member
+// @ID InviteMember
+// @Tags Invitations
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Accept json
+// @Param body body handler.InviteRequest true "Request body"
+// @Success 201 {object} apiresponse.SuccessResponse{data=model.Invitation} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/invitations [post]
 func (h *RoomMember) Invite(c *gin.Context) {
 	inviterID, ok := currentUserID(c)
 	if !ok {
@@ -60,9 +91,7 @@ func (h *RoomMember) Invite(c *gin.Context) {
 		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
-	var req struct {
-		InviteeID uuid.UUID `json:"inviteeId" binding:"required"`
-	}
+	var req InviteRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		apiresponse.Error(c, apiresponse.CodeInvalidInviteeID)
 		return
@@ -75,10 +104,30 @@ func (h *RoomMember) Invite(c *gin.Context) {
 	apiresponse.Success(c, http.StatusCreated, invitation)
 }
 
+// @Summary Accept Invitation
+// @ID AcceptInvitation
+// @Tags Invitations
+// @Produce json
+// @Security BearerAuth
+// @Param invitationId path string true "invitationId" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/invitations/{invitationId}/accept [post]
 func (h *RoomMember) AcceptInvitation(c *gin.Context) {
 	h.respondToInvitation(c, true)
 }
 
+// @Summary Decline Invitation
+// @ID DeclineInvitation
+// @Tags Invitations
+// @Produce json
+// @Security BearerAuth
+// @Param invitationId path string true "invitationId" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/invitations/{invitationId}/decline [post]
 func (h *RoomMember) DeclineInvitation(c *gin.Context) {
 	h.respondToInvitation(c, false)
 }
@@ -104,6 +153,18 @@ func (h *RoomMember) respondToInvitation(c *gin.Context, accept bool) {
 	apiresponse.Message(c, message)
 }
 
+// @Summary Transfer Ownership
+// @ID TransferOwnership
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Accept json
+// @Param body body handler.TransferRequest true "Request body"
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/transfer-ownership [post]
 func (h *RoomMember) TransferOwnership(c *gin.Context) {
 	ownerID, ok := currentUserID(c)
 	if !ok {
@@ -114,9 +175,7 @@ func (h *RoomMember) TransferOwnership(c *gin.Context) {
 		apiresponse.Error(c, apiresponse.CodeInvalidRoomID)
 		return
 	}
-	var req struct {
-		NewOwnerID uuid.UUID `json:"newOwnerId" binding:"required"`
-	}
+	var req TransferRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		apiresponse.Error(c, apiresponse.CodeInvalidOwnerID)
 		return
@@ -128,6 +187,16 @@ func (h *RoomMember) TransferOwnership(c *gin.Context) {
 	apiresponse.Message(c, "room ownership transferred successfully")
 }
 
+// @Summary Leave Room
+// @ID LeaveRoom
+// @Tags Rooms
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "id" Format(uuid)
+// @Success 200 {object} apiresponse.SuccessResponse "Success (data is null)"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/rooms/{id}/leave [post]
 func (h *RoomMember) LeaveRoom(c *gin.Context) {
 	userID, ok := currentUserID(c)
 	if !ok {
@@ -170,4 +239,12 @@ func respondRoomMemberError(c *gin.Context, err error) {
 	default:
 		apiresponse.Error(c, apiresponse.CodeInternalFailure)
 	}
+}
+
+type InviteRequest struct {
+	InviteeID uuid.UUID `json:"inviteeId" binding:"required"`
+}
+
+type TransferRequest struct {
+	NewOwnerID uuid.UUID `json:"newOwnerId" binding:"required"`
 }

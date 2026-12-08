@@ -42,6 +42,15 @@ func (h *ThemeHandler) GetThemeById(c *gin.Context) {
 	apiresponse.Success(c, 200, theme)
 }
 
+// @Summary List Themes
+// @ID ListThemes
+// @Tags Themes
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} apiresponse.SuccessResponse{data=[]model.Theme} "Success"
+// @Failure 401 {object} apiresponse.ErrorResponse "Missing or invalid authorization header (code 1002)"
+// @Failure default {object} apiresponse.ErrorResponse "Application error"
+// @Router /api/v1/themes [get]
 func (h *ThemeHandler) GetThemes(c *gin.Context) {
 	thems, err := h.themeService.GetThemes()
 	if err != nil {
