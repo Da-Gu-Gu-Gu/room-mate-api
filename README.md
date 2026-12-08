@@ -16,6 +16,7 @@ This README describes the implementation currently registered in the API router.
 - [Application flows](#application-flows)
 - [Image uploads and S3](#image-uploads-and-s3)
 - [Room membership rules](#room-membership-rules)
+- [Tasks](#tasks)
 - [Development commands](#development-commands)
 
 ## Technology stack
@@ -160,6 +161,7 @@ Current schema concepts include:
 - Shared bill categories.
 - Room bills and individually stored member shares.
 - Receipt image object-key compatibility and the newer receipt image URL column.
+- Recurring and one-time household tasks with scheduled occurrences, completion proof, and rotation membership.
 
 Notable migrations include:
 
@@ -167,6 +169,7 @@ Notable migrations include:
 - 000012: bill categories, room bills, member shares, and room bill payments.
 - 000013: legacy room bill receipt image object-key column.
 - 000014: room bill receipt image URL column for new records.
+- 000015–000016: task scheduling, task members, and task occurrences.
 
 Do not edit migrations that have already been applied to a database. Add a new paired up/down migration for future schema changes.
 
@@ -476,28 +479,16 @@ The bill must belong to the room in :id, and the authenticated requester must be
 3. The client assigns member shares through POST /api/v1/rooms/:id/bills/:billId/shares. Each selected user must be an active member, amounts must be positive and unique per user, and the sum must equal the bill total. Assignment is one-time per bill.
 4. A member submits a payment against their own share through POST /api/v1/rooms/:id/bills/:billId/payments. The request includes billShareId, a positive amount, proofUrl, and an optional note. The authenticated user is used as the payer. Partial payments are supported, and the amount cannot exceed the remaining share amount calculated from existing pending and approved payments.
 
-   Example payment request:
+   Payment review flow:
 
 1. A member submits a payment against their own bill share through POST /api/v1/rooms/:id/bills/:billId/payments. The authenticated user is used as the payer; clients cannot choose the payer or initial status.
 2. The request includes billShareId, a positive amount, proofUrl, and an optional note. Partial payments are supported.
 3. The payment is created with pending status. Pending and approved amounts count toward the share's committed amount; rejected payments do not.
-4. The bill creator reviews the payment using the approve or reject endpoint. Other members receive HTTP 403.
+4. The bill creator reviews the payment using the approve or reject endpoint. A room owner who did not create the bill cannot review it.
 5. A review records reviewedBy and reviewedAt. Only pending payments can be reviewed; attempts to review an already approved or rejected payment return HTTP 409.
 6. Review is transactional and locks the bill and payment rows so concurrent review requests cannot both change the same pending payment.
 
-5. The payment is created with pending status. Rejected payments do not count toward the committed share amount.
-6. The active room owner (the active room membership with the owner/admin role) reviews the pending payment using the approve or reject endpoint. A bill creator who is not the room owner cannot review it; other non-owner users receive HTTP 403. Review endpoints do not require a request body.
-7. A review records reviewedBy and reviewedAt. Only pending payments can be reviewed; attempts to review an already approved or rejected payment return HTTP 409. Review is transactional and locks the bill and payment rows so concurrent review requests cannot both change the same pending payment.
-
-**Current read-endpoint limitation:** the router does not currently register a GET route for bill shares, and it does not expose a GET/list/detail route for payments. Although a GetRoomBillShares handler method exists, it is not wired into the router. The bill GET endpoint returns the bill record, not its payment history. Therefore, members (including the bill creator) cannot currently fetch approved/rejected payment records through a dedicated read endpoint; the review response is returned only to the room owner who performed the review.
-
-### 4. Leave a room or transfer ownership
-
-1. A member leaves through POST /api/v1/rooms/:id/leave.
-2. Leaving closes the active membership by setting leave_at; membership history is retained.
-3. The owner must transfer ownership to another active member before leaving.
-4. Ownership transfer updates the room owner and member roles.
-5. Room deletion is a separate operation restricted to the current room creator/owner.
+Payment submission currently validates the bill-share ownership and available balance, but the implementation does not serialize concurrent payment submissions with a lock. The bill/share read endpoint returns aggregate payment summaries; there is no dedicated GET/list/detail endpoint for individual payment records.
 
 ## Image uploads and S3
 
