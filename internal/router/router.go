@@ -103,7 +103,7 @@ type routeHandlers struct {
 	themeHandler      *handler.ThemeHandler
 	userHandler       *handler.UserHandler
 	roomHandler       *handler.RoomHandler
-	roomMemberHandler *handler.RoomMemberHandler
+	roomMemberHandler *handler.RoomMember
 	authHandler       *handler.AuthHandler
 	billHandler       *handler.BillHandler
 	taskHandler       *handler.TaskHandler
