@@ -13,7 +13,7 @@ func TestDocsFiles(t *testing.T) {
 	r.RedirectTrailingSlash = false
 	Register(r)
 	for path, marker := range map[string]string{
-		"/docs/": "SwaggerUIBundle(", "/docs/openapi.yaml": "openapi: 3.0.3",
+		"/docs/": "SwaggerUIBundle(", "/docs/swagger.yaml": "swagger: \"2.0\"",
 		"/docs/swagger-ui-bundle.js": "SwaggerUIBundle", "/docs/swagger-ui.css": ".swagger-ui",
 	} {
 		w := httptest.NewRecorder()

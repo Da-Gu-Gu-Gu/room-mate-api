@@ -10,7 +10,7 @@ import (
 )
 
 func TestOpenAPIRoutes(t *testing.T) {
-	spec, err := os.ReadFile("../apidocs/openapi.yaml")
+	spec, err := os.ReadFile("../apidocs/swagger.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
