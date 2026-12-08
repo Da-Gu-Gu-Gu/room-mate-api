@@ -4,6 +4,12 @@ Go backend for **Room Mate**, a household cost-sharing app. The API supports soc
 
 This README describes the implementation currently registered in the API router. The source code is authoritative; functionality that has handlers or DTOs but no registered route is identified as not exposed.
 
+## Interactive API reference
+
+Start the API with `make run` and open [Swagger UI](http://localhost:8080/docs/). On staging or production, open `/docs/` on the API host. The [OpenAPI 3.0 specification](internal/apidocs/openapi.yaml) is also served at `/docs/openapi.yaml`.
+
+For authenticated requests, sign in with a provider ID token and paste the returned `data.AccessToken` into **Authorize**. **Try it out** sends real requests to the current API environment.
+
 ## Contents
 
 - [Technology stack](#technology-stack)

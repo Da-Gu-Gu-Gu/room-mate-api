@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 
+	"room-mate-api/internal/apidocs"
 	"room-mate-api/internal/apiresponse"
 
 	"room-mate-api/internal/config"
@@ -30,6 +31,8 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	router.NoMethod(func(c *gin.Context) {
 		apiresponse.Error(c, apiresponse.CodeMethodNotAllowed)
 	})
+
+	apidocs.Register(router)
 
 	themeRepository := repository.NewThemeRepository(db)
 	themeService := service.NewThemeService(themeRepository)
