@@ -20,14 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Validate OpenAPI document
-        run: pipx run --spec openapi-spec-validator==0.7.2 openapi-spec-validator internal/apidocs/swagger.yaml
+        run: pipx run --spec openapi-spec-validator==0.7.2 openapi-spec-validator docs/swagger.json
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
       - name: Check generated documentation
         run: |
           make docs
-          git diff --exit-code -- internal/apidocs/swagger.yaml
+          git diff --exit-code -- docs/docs.go docs/swagger.json
       - run: docker build -t room-mate-api:test .
       - run: docker run --rm --network host -e DATABASE_URL room-mate-api:test db-migrate up
       - run: go test -race ./...

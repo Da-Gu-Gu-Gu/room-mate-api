@@ -25,5 +25,5 @@ tidy:
 .PHONY: docs
 docs:
 	go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -d cmd/server,internal -g main.go \
-		--parseInternal --propertyStrategy pascalcase --markdownFiles internal/apidocs \
-		--outputTypes yaml -o internal/apidocs
+		--parseInternal --propertyStrategy pascalcase --markdownFiles docs \
+		--outputTypes go,json -o docs

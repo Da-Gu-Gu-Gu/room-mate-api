@@ -6,7 +6,7 @@ This README describes the implementation currently registered in the API router.
 
 ## Interactive API reference
 
-Start the API with `make run` and open [Swagger UI](http://localhost:8080/docs/). On staging or production, open `/docs/` on the API host. The [Swagger 2.0 specification](internal/apidocs/swagger.yaml) is also served at `/docs/swagger.yaml`.
+Start the API with `make run` and open [Swagger UI](http://localhost:8080/docs/). On staging or production, open `/docs/` on the API host. The [Swagger 2.0 specification](docs/swagger.json) is also served at `/docs/doc.json`.
 
 Document each endpoint above its Go handler with Swaggo annotations. Reference the Go request and response types and include the HTTP method and path in `@Router`. Run `make docs` from the repository root (requires Go), then commit the generated Swagger file with the handler. CI regenerates the file, validates it, and checks it against the Gin route table.
 
