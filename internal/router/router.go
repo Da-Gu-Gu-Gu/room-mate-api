@@ -85,75 +85,101 @@ func SetupRouter(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	uploadService := service.NewUploadService(imageStorage)
 	uploadHandler := handler.NewUploadHandler(uploadService)
 
+	registerRoutes(router, db, cfg.JWTSecret, routeHandlers{
+		themeHandler:      themeHandler,
+		userHandler:       userHandler,
+		roomHandler:       roomHandler,
+		roomMemberHandler: roomMemberHandler,
+		authHandler:       authHandler,
+		billHandler:       billHandler,
+		taskHandler:       taskHandler,
+		roomBillHandler:   roomBillHandler,
+		uploadHandler:     uploadHandler,
+	})
+	return router
+}
+
+type routeHandlers struct {
+	themeHandler      *handler.ThemeHandler
+	userHandler       *handler.UserHandler
+	roomHandler       *handler.RoomHandler
+	roomMemberHandler *handler.RoomMemberHandler
+	authHandler       *handler.AuthHandler
+	billHandler       *handler.BillHandler
+	taskHandler       *handler.TaskHandler
+	roomBillHandler   *handler.RoomBillHandler
+	uploadHandler     *handler.UploadHandler
+}
+
+func registerRoutes(router *gin.Engine, db *gorm.DB, jwtSecret string, h routeHandlers) {
 	router.GET("/health/live", func(c *gin.Context) { apiresponse.Message(c, "Alive") })
 	router.GET("/health/ready", handler.Readiness(db))
 
 	api := router.Group("/api/v1")
-	api.POST("/auth/google", authHandler.GoogleLogin)
-	api.POST("/auth/apple", authHandler.LoginWithApple)
+	api.POST("/auth/google", h.authHandler.GoogleLogin)
+	api.POST("/auth/apple", h.authHandler.LoginWithApple)
 
 	protected := api.Group("")
-	protected.Use(middleware.AuthMiddleware(cfg.JWTSecret))
+	protected.Use(middleware.AuthMiddleware(jwtSecret))
 	{
-		protected.GET("/me", userHandler.GetAboutMe)
+		protected.GET("/me", h.userHandler.GetAboutMe)
 
 		user := protected.Group("/users")
 		{
-			user.PUT("", userHandler.UpdateUser)
-			user.GET("/:id", userHandler.GetUserById)
-			user.DELETE("", userHandler.DeleteUser)
-			user.POST("/theme", userHandler.CreateUserTheme)
-			user.GET("/theme", userHandler.GetUserTheme)
+			user.PUT("", h.userHandler.UpdateUser)
+			user.GET("/:id", h.userHandler.GetUserById)
+			user.DELETE("", h.userHandler.DeleteUser)
+			user.POST("/theme", h.userHandler.CreateUserTheme)
+			user.GET("/theme", h.userHandler.GetUserTheme)
 		}
 
 		theme := protected.Group("/themes")
-		theme.GET("", themeHandler.GetThemes)
+		theme.GET("", h.themeHandler.GetThemes)
 
-		protected.POST("/uploads/images", uploadHandler.UploadImage)
+		protected.POST("/uploads/images", h.uploadHandler.UploadImage)
 
 		room := protected.Group("/rooms")
 		{
-			room.POST("", roomHandler.CreateRoom)
-			room.PUT("/:id", roomHandler.UpdateRoom)
-			room.GET("/:id", roomHandler.GetRoomById)
-			room.DELETE("/:id", roomHandler.DeleteRoom)
-			room.GET("/:id/members", roomMemberHandler.GetRoomDetail)
-			room.POST("/:id/invitations", roomMemberHandler.Invite)
-			room.POST("/:id/transfer-ownership", roomMemberHandler.TransferOwnership)
-			room.POST("/:id/leave", roomMemberHandler.LeaveRoom)
+			room.POST("", h.roomHandler.CreateRoom)
+			room.PUT("/:id", h.roomHandler.UpdateRoom)
+			room.GET("/:id", h.roomHandler.GetRoomById)
+			room.DELETE("/:id", h.roomHandler.DeleteRoom)
+			room.GET("/:id/members", h.roomMemberHandler.GetRoomDetail)
+			room.POST("/:id/invitations", h.roomMemberHandler.Invite)
+			room.POST("/:id/transfer-ownership", h.roomMemberHandler.TransferOwnership)
+			room.POST("/:id/leave", h.roomMemberHandler.LeaveRoom)
 
 			// Tasks
-			room.POST("/:id/tasks", taskHandler.Create)
-			room.GET("/:id/tasks", taskHandler.List)
-			room.GET("/:id/tasks/:taskId", taskHandler.Get)
-			room.GET("/:id/tasks/:taskId/occurrences", taskHandler.Occurrences)
-			room.POST("/:id/tasks/:taskId/occurrences/:occurrenceId/complete", taskHandler.Complete)
-			room.PATCH("/:id/tasks/:taskId/status", taskHandler.Status)
-			room.PUT("/:id/tasks/:taskId/members", taskHandler.Members)
+			room.POST("/:id/tasks", h.taskHandler.Create)
+			room.GET("/:id/tasks", h.taskHandler.List)
+			room.GET("/:id/tasks/:taskId", h.taskHandler.Get)
+			room.GET("/:id/tasks/:taskId/occurrences", h.taskHandler.Occurrences)
+			room.POST("/:id/tasks/:taskId/occurrences/:occurrenceId/complete", h.taskHandler.Complete)
+			room.PATCH("/:id/tasks/:taskId/status", h.taskHandler.Status)
+			room.PUT("/:id/tasks/:taskId/members", h.taskHandler.Members)
 
 			// Bills
-			room.POST("/:id/bills", roomBillHandler.CreateRoomBill)
-			room.GET("/:id/bills", roomBillHandler.GetRoomBills)
-			room.GET("/:id/bills/:billId", roomBillHandler.GetRoomBillByID)
-			room.POST("/:id/bills/:billId/shares", roomBillHandler.CreateRoomBillShares)
-			room.GET("/:id/bills/:billId/shares", roomBillHandler.GetRoomBillShares)
-			room.POST("/:id/bills/:billId/payments", roomBillHandler.CreateRoomBillPayment)
-			room.POST("/:id/bills/:billId/payments/:paymentId/approve", roomBillHandler.ApproveRoomBillPayment)
-			room.POST("/:id/bills/:billId/payments/:paymentId/reject", roomBillHandler.RejectRoomBillPayment)
+			room.POST("/:id/bills", h.roomBillHandler.CreateRoomBill)
+			room.GET("/:id/bills", h.roomBillHandler.GetRoomBills)
+			room.GET("/:id/bills/:billId", h.roomBillHandler.GetRoomBillByID)
+			room.POST("/:id/bills/:billId/shares", h.roomBillHandler.CreateRoomBillShares)
+			room.GET("/:id/bills/:billId/shares", h.roomBillHandler.GetRoomBillShares)
+			room.POST("/:id/bills/:billId/payments", h.roomBillHandler.CreateRoomBillPayment)
+			room.POST("/:id/bills/:billId/payments/:paymentId/approve", h.roomBillHandler.ApproveRoomBillPayment)
+			room.POST("/:id/bills/:billId/payments/:paymentId/reject", h.roomBillHandler.RejectRoomBillPayment)
 
 		}
 
-		protected.GET("/invitations", roomMemberHandler.GetMyInvitations)
-		protected.POST("/invitations/:invitationId/accept", roomMemberHandler.AcceptInvitation)
-		protected.POST("/invitations/:invitationId/decline", roomMemberHandler.DeclineInvitation)
+		protected.GET("/invitations", h.roomMemberHandler.GetMyInvitations)
+		protected.POST("/invitations/:invitationId/accept", h.roomMemberHandler.AcceptInvitation)
+		protected.POST("/invitations/:invitationId/decline", h.roomMemberHandler.DeclineInvitation)
 
-		protected.GET("/bill-categories", billHandler.GetBillCategories)
+		protected.GET("/bill-categories", h.billHandler.GetBillCategories)
 	}
 
 	router.GET("/hello", func(c *gin.Context) {
 		apiresponse.Message(c, "Hello, World!")
 	})
-	return router
 }
 
 func SampleRouteHandler(c *gin.Context) {

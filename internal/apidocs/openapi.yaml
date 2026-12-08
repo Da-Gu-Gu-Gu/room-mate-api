@@ -245,12 +245,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
   /api/v1/users/theme:
     post:
       tags:
@@ -374,12 +369,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
       requestBody:
         required: true
         content:
@@ -403,12 +393,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
     delete:
       tags:
       - Rooms
@@ -426,12 +411,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
   /api/v1/rooms/{id}/members:
     get:
       tags:
@@ -450,12 +430,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
   /api/v1/rooms/{id}/invitations:
     post:
       tags:
@@ -474,12 +449,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
       requestBody:
         required: true
         content:
@@ -504,12 +474,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
       requestBody:
         required: true
         content:
@@ -534,12 +499,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
   /api/v1/invitations:
     get:
       tags:
@@ -575,12 +535,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/invitationId'
   /api/v1/invitations/{invitationId}/decline:
     post:
       tags:
@@ -599,12 +554,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/invitationId'
   /api/v1/bill-categories:
     get:
       tags:
@@ -640,12 +590,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
       requestBody:
         required: true
         content:
@@ -669,12 +614,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
   /api/v1/rooms/{id}/bills/{billId}:
     get:
       tags:
@@ -693,18 +633,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: billId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/billId'
   /api/v1/rooms/{id}/bills/{billId}/shares:
     post:
       tags:
@@ -723,18 +653,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: billId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/billId'
       requestBody:
         required: true
         content:
@@ -759,18 +679,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: billId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/billId'
   /api/v1/rooms/{id}/bills/{billId}/payments:
     post:
       tags:
@@ -789,18 +699,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: billId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/billId'
       requestBody:
         required: true
         content:
@@ -827,24 +727,9 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: billId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: paymentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/billId'
+      - $ref: '#/components/parameters/paymentId'
       description: The bill creator reviews a pending payment.
   /api/v1/rooms/{id}/bills/{billId}/payments/{paymentId}/reject:
     post:
@@ -866,24 +751,9 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: billId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: paymentId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/billId'
+      - $ref: '#/components/parameters/paymentId'
       description: The bill creator reviews a pending payment.
   /api/v1/rooms/{id}/tasks:
     post:
@@ -903,12 +773,7 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
       requestBody:
         required: true
         content:
@@ -934,25 +799,9 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          default: 50
-          maximum: 100
-      - name: offset
-        in: query
-        schema:
-          type: integer
-          minimum: 0
-          default: 0
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
   /api/v1/rooms/{id}/tasks/{taskId}:
     get:
       tags:
@@ -971,18 +820,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: taskId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/taskId'
   /api/v1/rooms/{id}/tasks/{taskId}/occurrences:
     get:
       tags:
@@ -1001,31 +840,10 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: taskId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: limit
-        in: query
-        schema:
-          type: integer
-          minimum: 1
-          default: 50
-          maximum: 100
-      - name: offset
-        in: query
-        schema:
-          type: integer
-          minimum: 0
-          default: 0
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/taskId'
+      - $ref: '#/components/parameters/limit'
+      - $ref: '#/components/parameters/offset'
   /api/v1/rooms/{id}/tasks/{taskId}/occurrences/{occurrenceId}/complete:
     post:
       tags:
@@ -1044,18 +862,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: taskId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/taskId'
       - name: occurrenceId
         in: path
         required: true
@@ -1087,18 +895,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: taskId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/taskId'
       requestBody:
         required: true
         content:
@@ -1123,18 +921,8 @@ paths:
         default:
           $ref: '#/components/responses/Failure'
       parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: taskId
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/taskId'
       requestBody:
         required: true
         content:
@@ -1142,6 +930,57 @@ paths:
             schema:
               $ref: '#/components/schemas/Roster'
 components:
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    invitationId:
+      name: invitationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    billId:
+      name: billId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    paymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 50
+        maximum: 100
+    offset:
+      name: offset
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    taskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
   securitySchemes:
     BearerAuth:
       type: http
@@ -1199,6 +1038,12 @@ components:
             data: null
             message: Image must be 5 MB or smaller
   schemas:
+    SuccessEnvelope:
+      type: object
+      required: [code, data, message]
+      properties:
+        code: {type: integer, enum: [0]}
+        message: {type: string}
     RoomBillRequest:
       type: object
       properties:
@@ -1910,339 +1755,179 @@ components:
       required:
       - imageUrl
     SuccessMessage:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: object
-          nullable: true
-          enum:
-          - null
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: object
+            nullable: true
+            enum:
+            - null
     SuccessAuthResponse:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/AuthResponse'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/AuthResponse'
     SuccessMeResponse:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/MeResponse'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/MeResponse'
     SuccessUser:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/User'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/User'
     SuccessUserTheme:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/UserTheme'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/UserTheme'
     SuccessListTheme:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/Theme'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/Theme'
     SuccessUploaded:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/Uploaded'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/Uploaded'
     SuccessRoom:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/Room'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/Room'
     SuccessListRoomMember:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/RoomMember'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/RoomMember'
     SuccessInvitation:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/Invitation'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
-    SuccessListInvitation:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: array
-          items:
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
             $ref: '#/components/schemas/Invitation'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+    SuccessListInvitation:
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/Invitation'
     SuccessListBillCategory:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/BillCategory'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/BillCategory'
     SuccessRoomBill:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/RoomBill'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
-    SuccessListRoomBill:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: array
-          items:
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
             $ref: '#/components/schemas/RoomBill'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+    SuccessListRoomBill:
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: array
+            items:
+              $ref: '#/components/schemas/RoomBill'
     Successmembers_RoomBillShare:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: object
-          properties:
-            members:
-              type: array
-              items:
-                $ref: '#/components/schemas/RoomBillShare'
-          required:
-          - members
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: object
+            properties:
+              members:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoomBillShare'
+            required:
+            - members
     SuccessRoomBillPayment:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/RoomBillPayment'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/RoomBillPayment'
     SuccessTask:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/Task'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/Task'
     Successtasks_Task:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: object
-          properties:
-            tasks:
-              type: array
-              items:
-                $ref: '#/components/schemas/Task'
-          required:
-          - tasks
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: object
+            properties:
+              tasks:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+            required:
+            - tasks
     Successoccurrences_TaskOccurrence:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          type: object
-          properties:
-            occurrences:
-              type: array
-              items:
-                $ref: '#/components/schemas/TaskOccurrence'
-          required:
-          - occurrences
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            type: object
+            properties:
+              occurrences:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskOccurrence'
+            required:
+            - occurrences
     SuccessTaskOccurrence:
-      type: object
-      properties:
-        code:
-          type: integer
-          enum:
-          - 0
-        data:
-          $ref: '#/components/schemas/TaskOccurrence'
-        message:
-          type: string
-      required:
-      - code
-      - data
-      - message
+      allOf:
+      - $ref: '#/components/schemas/SuccessEnvelope'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/TaskOccurrence'
     Failure:
       type: object
       properties:

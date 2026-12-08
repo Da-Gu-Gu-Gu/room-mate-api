@@ -19,6 +19,8 @@ jobs:
       TASK_TEST_DATABASE_URL: host=localhost port=5432 user=roommate password=ci-only dbname=roommate sslmode=disable
     steps:
       - uses: actions/checkout@v4
+      - name: Validate OpenAPI document
+        run: pipx run --spec openapi-spec-validator==0.7.2 openapi-spec-validator internal/apidocs/openapi.yaml
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
