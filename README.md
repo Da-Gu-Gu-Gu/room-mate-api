@@ -262,6 +262,7 @@ Message-only successes return HTTP 200 with code 0 and null data, including task
 
 - Base path: /api/v1.
 - All routes under /api/v1 require Authorization: Bearer <access-token>, except POST /auth/google and POST /auth/apple.
+- GET /health/live and GET /health/ready are public and are outside the /api/v1 group.
 - GET /hello is also public and is outside the /api/v1 group.
 - UUIDs are used for user, room, bill, category, and invitation identifiers unless a response DTO specifies otherwise.
 - JSON request fields use camelCase.
@@ -283,6 +284,11 @@ The following list reflects routes registered in internal/router/router.go.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
+| GET | /health/live | Liveness check; returns `Alive` |
+| GET | /health/ready | Readiness check; pings PostgreSQL and returns 503/code 1019 when unavailable |
+| GET | /hello | Basic server smoke test; returns a Hello, World! message |
+| POST | /api/v1/auth/google | Verify a Google ID token and issue a Room Mate JWT |
+| POST | /api/v1/auth/apple | Verify an Apple ID token and issue a Room Mate JWT |
 | GET | /hello | Basic server smoke test; returns a Hello, World! message |
 | POST | /api/v1/auth/google | Verify a Google ID token and issue a Room Mate JWT |
 | POST | /api/v1/auth/apple | Verify an Apple ID token and issue a Room Mate JWT |
@@ -350,6 +356,14 @@ Theme selection request:
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | /api/v1/themes | List available themes |
+
+### Image upload
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | /api/v1/uploads/images | Upload one authenticated JPEG, PNG, or WebP image and receive its public `imageUrl` |
+
+Send `multipart/form-data` with the field name `image`. The upload is authenticated, limited to 5 MB, and validated by detected MIME type. The route depends on configured S3 storage; without `AWS_REGION` and `AWS_S3_BUCKET`, it returns the storage-unavailable error.
 
 Theme create, update, and delete handlers exist in the code, but they are **not currently registered as HTTP routes**. A theme detail handler also exists but is not exposed by the current router. The available theme routes are listing themes and reading/updating the authenticated user's selected theme through the user endpoints above.
 
