@@ -144,7 +144,7 @@ Process environment variables take priority over an optional local .env file.
 | AWS_REGION | AWS region used for S3 |
 | AWS_S3_BUCKET | S3 bucket used for image uploads |
 
-Existing local setups using DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD and DATABASE_PORT continue to work. Set DATABASE_URL explicitly for stag and prod.
+Existing local setups using DATABASE_NAME, DATABASE_USER, DATABASE_PASSWORD and DATABASE_PORT continue to work. Set DATABASE_URL explicitly for staging and production.
 
 When AWS_REGION and AWS_S3_BUCKET are both configured, the router initializes S3 storage. Without them, the API can start, but image upload and receipt URL validation operations that require storage will not work.
 
@@ -286,9 +286,6 @@ The following list reflects routes registered in internal/router/router.go.
 | --- | --- | --- |
 | GET | /health/live | Liveness check; returns `Alive` |
 | GET | /health/ready | Readiness check; pings PostgreSQL and returns 503/code 1019 when unavailable |
-| GET | /hello | Basic server smoke test; returns a Hello, World! message |
-| POST | /api/v1/auth/google | Verify a Google ID token and issue a Room Mate JWT |
-| POST | /api/v1/auth/apple | Verify an Apple ID token and issue a Room Mate JWT |
 | GET | /hello | Basic server smoke test; returns a Hello, World! message |
 | POST | /api/v1/auth/google | Verify a Google ID token and issue a Room Mate JWT |
 | POST | /api/v1/auth/apple | Verify an Apple ID token and issue a Room Mate JWT |
